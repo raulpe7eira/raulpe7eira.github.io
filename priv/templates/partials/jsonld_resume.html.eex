@@ -25,8 +25,9 @@
     },
     "worksFor": {
       "@type": "Organization",
+      "@id": "https://www.r3m.tech/#org",
       "name": "R3M Tech",
-      "url": "https://r3m.tech/"
+      "url": "https://www.r3m.tech/"
     },
     "knowsAbout": [
       "Elixir",

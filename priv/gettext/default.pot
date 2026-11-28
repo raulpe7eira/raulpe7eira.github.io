@@ -302,20 +302,15 @@ msgstr ""
 
 #: lib/site/pages.ex:299
 #, elixir-autogen
-msgid "consent.label"
+msgid "consent.text"
 msgstr ""
 
 #: lib/site/pages.ex:300
 #, elixir-autogen
-msgid "consent.text"
-msgstr ""
-
-#: lib/site/pages.ex:301
-#, elixir-autogen
 msgid "consent.accept"
 msgstr ""
 
-#: lib/site/pages.ex:302
+#: lib/site/pages.ex:301
 #, elixir-autogen
 msgid "consent.decline"
 msgstr ""

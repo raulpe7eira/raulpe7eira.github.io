@@ -138,7 +138,7 @@ defmodule Site.PagesTest do
 
     test "starts with the consent banner hidden" do
       assert home(:en_us) =~
-               ~s(<div id="consent" class="consent" role="region" aria-label="Cookie consent" hidden>)
+               ~s(<div id="consent" class="consent" role="region" aria-labelledby="consent-text-en-us" hidden>)
     end
 
     test "English banner offers Accept and Decline" do
@@ -199,6 +199,14 @@ defmodule Site.PagesTest do
 
     test "has the button that changes the cookie choice" do
       assert privacy(:en_us) =~ "data-consent-reset>Change cookie preferences</button>"
+    end
+
+    test "names the data subject rights of art. 18 of the LGPD" do
+      assert privacy(:en_us) =~ "through the contact below (LGPD, art. 18)"
+    end
+
+    test "says how long Google keeps the analytics data" do
+      assert privacy(:pt_br) =~ "guarda esses dados por 14 meses"
     end
 
     test "gives the R3M Tech email as contact" do

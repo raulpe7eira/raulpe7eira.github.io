@@ -137,7 +137,7 @@ done
 - Tests: one `describe "function/arity"` per public function; one behavior per `test`, named after that behavior (e.g. "Portuguese home is under /pt/")
 - No inline `style="…"` attributes, `<style>` blocks or `onclick` handlers, `404.html` included: CSS in `docs/assets/css/`, JS in `docs/assets/js/` (loaded with `defer`); the only inline script is the head theme snippet, allowed by its hash in `_headers`. A new external origin (script, image, API) must be added to the CSP in `Site.Pages.headers/0` before it is used
 - Theme colors use CSS variables (`--bg`, `--fg`, `--comment`, `--cyan`, `--green`, `--orange`, `--pink`, `--purple`, `--red`, `--yellow`)
-- Footer colors (heart red, R3M green, TECH purple) and theme-panel swatches are fixed in `base.css` and do not change with themes; hovering the footer link scales it and makes the heart beat
+- Footer colors (heart red, R3M green `#2bd47d`, TECH lavender `#c8c0e8`, the r3m.tech brand colors for dark backgrounds) and theme-panel swatches are fixed in `base.css` and do not change with themes; hovering the footer link scales it and makes the heart beat
 - Header hover grows the header and spins the avatar; when the site is entered, reloaded or opened in a new tab (not on internal navigation or back/forward) `nav.js` replays that hover once via the `.intro` class; disabled with `prefers-reduced-motion`
 - External links use `target="_blank" rel="noopener noreferrer"`
 - Content elements have locale suffix IDs: `-en-us`, `-pt-br`
