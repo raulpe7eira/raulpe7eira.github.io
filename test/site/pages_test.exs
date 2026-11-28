@@ -138,7 +138,7 @@ defmodule Site.PagesTest do
 
     test "starts with the consent banner hidden" do
       assert home(:en_us) =~
-               ~s(<div id="consent" class="consent" role="region" aria-labelledby="consent-text" hidden>)
+               ~s(<div id="consent" class="consent" role="region" aria-labelledby="consent-text-en-us" hidden>)
     end
 
     test "English banner offers Accept and Decline" do

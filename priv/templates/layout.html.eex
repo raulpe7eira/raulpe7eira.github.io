@@ -100,8 +100,8 @@
     <a <%= @privacy_btn_attrs %> aria-label="<%= @privacy_label %>" title="<%= @privacy_label %>"><svg viewBox="0 0 24 24"><use href="/assets/icons.svg#shield"/></svg></a>
   </main>
 
-  <div id="consent" class="consent" role="region" aria-labelledby="consent-text" hidden>
-    <p id="consent-text"><%= @consent_text %> <a href="<%= @privacy_path %>"><%= @privacy_label %></a></p>
+  <div id="consent" class="consent" role="region" aria-labelledby="consent-text-<%= @lang_key %>" hidden>
+    <p id="consent-text-<%= @lang_key %>"><%= @consent_text %> <a href="<%= @privacy_path %>"><%= @privacy_label %></a></p>
     <div class="consent-actions">
       <button type="button" data-consent="granted"><%= @consent_accept %></button>
       <button type="button" data-consent="denied"><%= @consent_decline %></button>
