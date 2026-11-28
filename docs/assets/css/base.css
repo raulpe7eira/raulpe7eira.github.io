@@ -393,8 +393,8 @@ footer a:hover .heart { animation: heartbeat 0.9s ease-in-out; }
 /* "Made with ♥ by R3M TECH": fixed brand colors, not themed */
 footer a, footer a:hover { color: inherit; border: none; }
 footer .heart { color: #e25555; }
-footer .r3m { color: #50c878; }
-footer .tech { color: #9b6bdf; }
+footer .r3m { color: #2bd47d; }
+footer .tech { color: #c8c0e8; } /* R3M lavender (navy on light backgrounds; every theme here is dark) */
 
 
 .page-btn { all: unset; display: flex; align-items: center; gap: 0.5rem; height: 32px; padding: 0 0.5rem 0 0.65rem; border-radius: 8px;

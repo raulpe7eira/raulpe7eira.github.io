@@ -302,20 +302,15 @@ msgstr "Privacidade"
 
 #: lib/site/pages.ex:299
 #, elixir-autogen
-msgid "consent.label"
-msgstr "Consentimento de cookies"
+msgid "consent.text"
+msgstr "Usamos cookies de estatísticas só se você aceitar."
 
 #: lib/site/pages.ex:300
-#, elixir-autogen
-msgid "consent.text"
-msgstr "Este site usa cookies de estatísticas (Google Analytics) só com o seu consentimento."
-
-#: lib/site/pages.ex:301
 #, elixir-autogen
 msgid "consent.accept"
 msgstr "Aceitar"
 
-#: lib/site/pages.ex:302
+#: lib/site/pages.ex:301
 #, elixir-autogen
 msgid "consent.decline"
 msgstr "Recusar"

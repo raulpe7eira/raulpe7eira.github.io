@@ -296,7 +296,6 @@ defmodule Site.Pages do
       privacy_path: Locale.path(lang, :privacy),
       privacy_btn_attrs: privacy_btn_attrs(lang, page),
       privacy_label: gettext("footer.privacy"),
-      consent_label: gettext("consent.label"),
       consent_text: gettext("consent.text"),
       consent_accept: gettext("consent.accept"),
       consent_decline: gettext("consent.decline")

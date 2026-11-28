@@ -95,13 +95,13 @@
 <%= @content %>
 
     <footer>
-      <p id="footer-<%= @lang_key %>"><a href="https://r3m.tech" target="_blank" rel="noopener noreferrer" aria-label="R3M Tech"><%= @made_with %> <span class="heart">&hearts;</span> <%= @by %> <span class="r3m">R3M</span> <span class="tech">TECH</span></a></p>
+      <p id="footer-<%= @lang_key %>"><a href="https://www.r3m.tech/" target="_blank" rel="noopener noreferrer" aria-label="R3M Tech"><%= @made_with %> <span class="heart">&hearts;</span> <%= @by %> <span class="r3m">R3M</span> <span class="tech">TECH</span></a></p>
     </footer>
     <a <%= @privacy_btn_attrs %> aria-label="<%= @privacy_label %>" title="<%= @privacy_label %>"><svg viewBox="0 0 24 24"><use href="/assets/icons.svg#shield"/></svg></a>
   </main>
 
-  <div id="consent" class="consent" role="region" aria-label="<%= @consent_label %>" hidden>
-    <p><%= @consent_text %> <a href="<%= @privacy_path %>"><%= @privacy_label %></a></p>
+  <div id="consent" class="consent" role="region" aria-labelledby="consent-text" hidden>
+    <p id="consent-text"><%= @consent_text %> <a href="<%= @privacy_path %>"><%= @privacy_label %></a></p>
     <div class="consent-actions">
       <button type="button" data-consent="granted"><%= @consent_accept %></button>
       <button type="button" data-consent="denied"><%= @consent_decline %></button>
