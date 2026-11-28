@@ -201,6 +201,14 @@ defmodule Site.PagesTest do
       assert privacy(:en_us) =~ "data-consent-reset>Change cookie preferences</button>"
     end
 
+    test "names the data subject rights of art. 18 of the LGPD" do
+      assert privacy(:en_us) =~ "through the contact below (LGPD, art. 18)"
+    end
+
+    test "says how long Google keeps the analytics data" do
+      assert privacy(:pt_br) =~ "guarda esses dados por 14 meses"
+    end
+
     test "gives the R3M Tech email as contact" do
       assert privacy(:pt_br) =~ ~s(<a href="mailto:raul@r3m.tech")
     end

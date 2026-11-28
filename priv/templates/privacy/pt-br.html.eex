@@ -1,8 +1,16 @@
     <article id="pt-content" class="privacy">
       <h2>Privacidade</h2>
       <p>Este é o site pessoal de Raul Pereira. Não tem cadastro, formulários nem anúncios.</p>
-      <p><strong>Estatísticas:</strong> só se você aceitar, uso o Google Analytics para contar visitas (páginas vistas, dispositivo, localização aproximada). O Google pode tratar esses dados fora do Brasil. Se você recusar, nada é carregado.</p>
-      <p><strong>Seu navegador:</strong> o seu tema e a sua escolha de cookies ficam salvos só no seu dispositivo.</p>
-      <p><strong>Sua escolha:</strong> <button type="button" class="consent-reset" data-consent-reset>Alterar preferências de cookies</button></p>
-      <p><strong>Contato:</strong> <a href="mailto:raul@r3m.tech" title="E-mail da R3M Tech">raul@r3m.tech</a></p>
+      <dl class="privacy-list">
+        <dt>Estatísticas</dt>
+        <dd>Só se você aceitar, uso o Google Analytics para contar visitas (páginas vistas, dispositivo, localização aproximada). O Google guarda esses dados por 14 meses e pode tratá-los fora do Brasil. Se você recusar, nada é carregado.</dd>
+        <dt>Seu navegador</dt>
+        <dd>O seu tema e a sua escolha de cookies ficam salvos só no seu dispositivo.</dd>
+        <dt>Sua escolha</dt>
+        <dd><button type="button" class="consent-reset" data-consent-reset>Alterar preferências de cookies</button></dd>
+        <dt>Seus direitos</dt>
+        <dd>Você pode pedir acesso, correção ou exclusão dos seus dados, ou revogar o consentimento, pelo contato abaixo (art. 18 da LGPD).</dd>
+        <dt>Contato</dt>
+        <dd><a href="mailto:raul@r3m.tech" title="E-mail da R3M Tech">raul@r3m.tech</a></dd>
+      </dl>
     </article>

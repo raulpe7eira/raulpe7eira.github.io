@@ -275,9 +275,17 @@ footer a:hover .heart { animation: heartbeat 0.9s ease-in-out; }
   margin-bottom: 1rem;
 }
 
-/* a named font list, so the browser doesn't shrink it as it does a bare monospace */
-.privacy code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.95em; color: var(--orange); }
-.privacy .consent-reset { margin-left: 0.5rem; padding: 0.2rem 0.8rem; font-size: 0.85rem; }
+/* Analytics, Your browser, Your choice, Contact: labels right-aligned in a
+   column, values beside them; stacked on narrow screens */
+.privacy-list { display: grid; grid-template-columns: max-content 1fr; gap: 1rem 1.25rem; margin: 0 0 1rem; align-items: baseline; }
+.privacy-list dt { font-weight: 600; text-align: right; }
+.privacy-list dd { margin: 0; }
+.privacy .consent-reset { padding: 0.2rem 0.8rem; font-size: 0.85rem; }
+@media (max-width: 480px) {
+  .privacy-list { grid-template-columns: 1fr; gap: 0.25rem; }
+  .privacy-list dt { text-align: left; }
+  .privacy-list dd { margin-bottom: 0.75rem; }
+}
 
 /* Cookie consent banner (shown by analytics.js) and the privacy page button.
    Accept and Decline look the same: declining is as easy as accepting. */
