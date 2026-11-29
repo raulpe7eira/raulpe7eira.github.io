@@ -15,26 +15,46 @@ defmodule Site.Pages do
   # The CSP in `_headers` allows it by its hash (`headers/0`).
   @theme_script ~s|try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}|
 
+  # Where the site is served. GitHub Pages can't send response headers, so the
+  # Content Security Policy goes in a <meta> on every page and no `_headers` is
+  # written; Cloudflare Pages reads `_headers` instead (`all/2`).
+  @host :github_pages
+
   # Origins GA4 uses once the visitor accepts the cookies (docs/assets/js/analytics.js)
   @analytics_script "https://www.googletagmanager.com"
   @analytics_hosts "https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com"
 
   @doc """
   Returns `{relative_output_path, content}` for every page, in both
-  languages, plus `llms.txt`, `404.html` and `_headers`. The sitemap is separate
-  (`sitemap/1`): its dates depend on what is already published.
+  languages, plus `llms.txt` and `404.html`, and `_headers` when the site is
+  served by Cloudflare Pages. The sitemap is separate (`sitemap/1`): its dates
+  depend on what is already published.
+
+  Options:
+
+    * `:host` - `:github_pages` (the default: the CSP goes in a `<meta>` on
+      every page) or `:cloudflare_pages` (the CSP and the other headers go in
+      `_headers`)
 
   Pure: renders in memory and touches no files (apart from reading the
   resume data when none is given), so it can back other front ends (a Mix
   task today, maybe an MCP server later).
   """
-  def all(resume \\ Resume.load!()) do
+  def all(resume \\ Resume.load!(), opts \\ []) do
+    host = Keyword.get(opts, :host, @host)
+
     pages =
       for lang <- Locale.langs(),
-          page <- [home(lang), resume(lang, resume), privacy(lang)],
+          page <- [
+            home(lang, host: host),
+            resume(lang, resume, host: host),
+            privacy(lang, host: host)
+          ],
           do: page
 
-    pages ++ [llms(resume), not_found(), headers()]
+    headers = if host == :cloudflare_pages, do: [headers()], else: []
+
+    pages ++ [llms(resume), not_found(host: host)] ++ headers
   end
 
   @doc "`{output_path, url}` of every page listed in the sitemap, in sitemap order."
@@ -97,7 +117,7 @@ defmodule Site.Pages do
   language at once (`assets/js/404.js`). Its content, a "page not found" in
   every language, shows only if the redirect doesn't happen.
   """
-  def not_found do
+  def not_found(opts \\ []) do
     [default | _others] = Locale.langs()
 
     # home prefix => language, for every home but "/"
@@ -117,6 +137,7 @@ defmodule Site.Pages do
         title:
           Locale.with_locale(default, fn -> gettext("not_found.title") end) <> " | raulpe7eira",
         theme_script: @theme_script,
+        csp_meta: csp_meta(opts),
         locales: locales
       )
 
@@ -145,7 +166,7 @@ defmodule Site.Pages do
       text: gettext("not_found.text"),
       made_with: gettext("footer.made_with"),
       by: gettext("footer.by"),
-      footer_label: gettext("footer.label")
+      love: gettext("footer.love")
     }
   end
 
@@ -155,43 +176,59 @@ defmodule Site.Pages do
   theme script, by its hash.
   """
   def headers do
+    {"_headers", Templates.headers(csp: csp(:header), home_url: Locale.url(:en_us, :home))}
+  end
+
+  @doc """
+  The Content Security Policy: only this site, GA4 and the inline theme
+  script, by its SHA-256. `:header` is the full policy (`_headers`); `:meta`
+  leaves out `frame-ancestors`, which browsers ignore in a `<meta>`.
+  """
+  def csp(delivery) when delivery in [:header, :meta] do
     hash = :sha256 |> :crypto.hash(@theme_script) |> Base.encode64()
+    frame_ancestors = if delivery == :header, do: ["frame-ancestors 'none'"], else: []
 
-    csp =
-      Enum.join(
-        [
-          "default-src 'self'",
-          "script-src 'self' 'sha256-#{hash}' #{@analytics_script}",
-          "style-src 'self'",
-          "font-src 'self'",
-          "img-src 'self' #{@analytics_hosts}",
-          "connect-src 'self' #{@analytics_hosts}",
-          "manifest-src 'self'",
-          "object-src 'none'",
-          "base-uri 'self'",
-          "form-action 'self'",
-          "frame-ancestors 'none'",
-          "upgrade-insecure-requests"
-        ],
-        "; "
-      )
+    Enum.join(
+      [
+        "default-src 'self'",
+        "script-src 'self' 'sha256-#{hash}' #{@analytics_script}",
+        "style-src 'self'",
+        "font-src 'self'",
+        "img-src 'self' #{@analytics_hosts}",
+        "connect-src 'self' #{@analytics_hosts}",
+        "manifest-src 'self'",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'"
+      ] ++ frame_ancestors ++ ["upgrade-insecure-requests"],
+      "; "
+    )
+  end
 
-    {"_headers", Templates.headers(csp: csp, home_url: Locale.url(:en_us, :home))}
+  # The CSP as a <meta>, on hosts that can't send it as a header
+  defp csp_meta(opts) do
+    case Keyword.get(opts, :host, @host) do
+      :github_pages ->
+        ~s(  <meta http-equiv="Content-Security-Policy" content="#{csp(:meta)}" />\n)
+
+      :cloudflare_pages ->
+        ""
+    end
   end
 
   @doc "Renders the home page in `lang` (`:en_us` or `:pt_br`)."
-  def home(lang) do
-    Locale.with_locale(lang, fn -> render_home(lang) end)
+  def home(lang, opts \\ []) do
+    Locale.with_locale(lang, fn -> render_home(lang, opts) end)
   end
 
   @doc "Renders the resume page in `lang` from the resume data."
-  def resume(lang, resume) do
-    Locale.with_locale(lang, fn -> render_resume(lang, resume) end)
+  def resume(lang, resume, opts \\ []) do
+    Locale.with_locale(lang, fn -> render_resume(lang, resume, opts) end)
   end
 
   @doc "Renders the privacy page in `lang`: what the site collects and the cookie choice."
-  def privacy(lang) do
-    Locale.with_locale(lang, fn -> render_privacy(lang) end)
+  def privacy(lang, opts \\ []) do
+    Locale.with_locale(lang, fn -> render_privacy(lang, opts) end)
   end
 
   @doc """
@@ -217,7 +254,7 @@ defmodule Site.Pages do
     end)
   end
 
-  defp render_home(lang) do
+  defp render_home(lang, opts) do
     job_title = gettext("profile.job_title")
 
     description = gettext("home.description")
@@ -238,7 +275,7 @@ defmodule Site.Pages do
       )
 
     assigns =
-      Map.merge(base(lang, :home), %{
+      Map.merge(base(lang, :home, opts), %{
         title: "Raul Pereira (raulpe7eira) - " <> job_title,
         description: description,
         og_type: "website",
@@ -250,7 +287,7 @@ defmodule Site.Pages do
     {output_file(lang, :home), Templates.layout(assigns)}
   end
 
-  defp render_resume(lang, resume) do
+  defp render_resume(lang, resume, opts) do
     title = "Raul Pereira (raulpe7eira) - " <> gettext("resume.title")
     description = gettext("resume.description")
 
@@ -274,7 +311,7 @@ defmodule Site.Pages do
       )
 
     assigns =
-      Map.merge(base(lang, :resume), %{
+      Map.merge(base(lang, :resume, opts), %{
         title: title,
         description: description,
         og_type: "profile",
@@ -290,7 +327,7 @@ defmodule Site.Pages do
     {output_file(lang, :resume), Templates.layout(assigns)}
   end
 
-  defp render_privacy(lang) do
+  defp render_privacy(lang, opts) do
     article =
       case lang do
         :en_us -> Templates.privacy_en_us([])
@@ -298,7 +335,7 @@ defmodule Site.Pages do
       end
 
     assigns =
-      Map.merge(base(lang, :privacy), %{
+      Map.merge(base(lang, :privacy, opts), %{
         title: "Raul Pereira (raulpe7eira) - " <> gettext("privacy.title"),
         description: gettext("privacy.description"),
         og_type: "website",
@@ -310,7 +347,7 @@ defmodule Site.Pages do
     {output_file(lang, :privacy), Templates.layout(assigns)}
   end
 
-  defp base(lang, page) do
+  defp base(lang, page, opts) do
     locale = Locale.get(lang)
     other = Locale.other(lang)
     other_locale = Locale.get(other)
@@ -322,6 +359,7 @@ defmodule Site.Pages do
       lang_code: locale.code,
       job_title: gettext("profile.job_title"),
       theme_script: @theme_script,
+      csp_meta: csp_meta(opts),
       url: Locale.url(lang, page),
       url_en_us: Locale.url(:en_us, page),
       url_pt_br: Locale.url(:pt_br, page),
@@ -338,8 +376,8 @@ defmodule Site.Pages do
       subtitle: gettext("header.subtitle"),
       made_with: gettext("footer.made_with"),
       by: gettext("footer.by"),
-      # read aloud instead of the visible text, where the heart is a symbol
-      footer_label: gettext("footer.label"),
+      # read aloud in place of the heart, which screen readers skip
+      love: gettext("footer.love"),
       privacy_path: Locale.path(lang, :privacy),
       privacy_btn_attrs: privacy_btn_attrs(lang, page),
       privacy_label: gettext("footer.privacy"),

@@ -74,7 +74,7 @@ defmodule Site.PdfStamp do
   @doc """
   Returns the PDFs under `root` whose stamp is missing or differs from the
   hash of the current sources (they need `mix site.build`). A PDF that
-  doesn't exist is left to the broken link check (`Site.Check.run/1`).
+  doesn't exist is left to Prumo's broken reference check (the resume links to it).
   """
   def stale(root \\ "docs", resume \\ Resume.load!()) do
     fonts_dir = Path.join(root, "assets/fonts")

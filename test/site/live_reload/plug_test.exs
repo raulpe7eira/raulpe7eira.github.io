@@ -22,6 +22,10 @@ defmodule Site.LiveReload.PlugTest do
       assert request("/__live_reload", opts).resp_body == "7"
     end
 
+    test "serves the reload script as a file", %{opts: opts} do
+      assert request("/__live_reload.js", opts).resp_body =~ ~s(fetch("/__live_reload")
+    end
+
     test "adds the reload script to a folder's index.html", %{opts: opts} do
       assert request("/resume/", opts).resp_body =~ "/__live_reload"
     end
@@ -45,7 +49,11 @@ defmodule Site.LiveReload.PlugTest do
     end
 
     test "appends the script when there is no </body>" do
-      assert LiveReload.inject("home") =~ ~r{^home<script>}
+      assert LiveReload.inject("home") =~ ~r{^home<script }
+    end
+
+    test "loads the script from a file, so a CSP allows it" do
+      assert LiveReload.inject("home") =~ ~s(<script src="/__live_reload.js"></script>)
     end
   end
 

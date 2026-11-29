@@ -12,6 +12,9 @@
 @font-face { font-family: 'Inter Fallback'; src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans'); size-adjust: 107.12%; ascent-override: 90.44%; descent-override: 22.52%; line-gap-override: 0%; }
 @font-face { font-family: 'Inter Fallback Roboto'; src: local('Roboto'), local('Roboto-Regular'); size-adjust: 107.35%; ascent-override: 90.24%; descent-override: 22.47%; line-gap-override: 0%; }
 
+/* Read by screen readers, not shown (e.g. "love" in place of the footer's heart) */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
 :root {
   /* Secondary text: halfway between --comment and --fg, 4.5:1 on the content box in every theme
      (--comment alone is not; keep it for lines, dots and icons). Resolved per theme, since the
@@ -413,7 +416,7 @@ footer a:hover .heart { animation: heartbeat 0.9s ease-in-out; }
 footer a, footer a:hover { color: inherit; border: none; }
 footer .heart { color: #e25555; }
 footer .r3m { color: #2bd47d; }
-footer .tech { color: #c8c0e8; } /* R3M lavender (navy on light backgrounds; every theme here is dark) */
+footer .tech { color: #c8c0e8; text-transform: uppercase; } /* R3M lavender (navy on light backgrounds; every theme here is dark) */
 
 
 .page-btn { all: unset; display: flex; align-items: center; gap: 0.5rem; height: 32px; padding: 0 0.5rem 0 0.65rem; border-radius: 8px;

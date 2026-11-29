@@ -8,7 +8,19 @@ defmodule Site.PagesTest do
     %{resume: Resume.load!()}
   end
 
-  describe "home/1" do
+  describe "home/2" do
+    test "puts the CSP right after the charset, before any script" do
+      [head, _rest] = String.split(home(:en_us), "<script", parts: 2)
+
+      assert head =~
+               ~s(<meta charset="UTF-8" />\n  <meta http-equiv="Content-Security-Policy" content="#{Pages.csp(:meta)}" />)
+    end
+
+    test "lets search engines index it with large image previews" do
+      assert home(:en_us) =~
+               ~s(<meta name="robots" content="index,follow,max-image-preview:large" />)
+    end
+
     test "writes the English page to index.html" do
       assert {"index.html", _html} = Pages.home(:en_us)
     end
@@ -76,11 +88,21 @@ defmodule Site.PagesTest do
     end
 
     test "English footer link reads the heart as love" do
-      assert home(:en_us) =~ ~s(aria-label="Made with love by R3M Tech">Made with)
+      assert home(:en_us) =~
+               ~s(Made with <span class="heart" aria-hidden="true">&hearts;</span><span class="sr-only">love</span> by)
     end
 
     test "Portuguese footer link reads the heart as love" do
-      assert home(:pt_br) =~ ~s(aria-label="Feito com amor por R3M Tech">Feito com)
+      assert home(:pt_br) =~
+               ~s(Feito com <span class="heart" aria-hidden="true">&hearts;</span><span class="sr-only">amor</span> por)
+    end
+
+    test "footer link is named by its own text, with no aria-label" do
+      refute home(:en_us) =~ ~r{<a href="https://www.r3m.tech/"[^>]*aria-label}
+    end
+
+    test "footer writes Tech, shown in capitals by CSS, so it is read as a word" do
+      assert home(:en_us) =~ ~s(<span class="tech">Tech</span>)
     end
 
     test "English language switch links to the Portuguese page" do
@@ -168,7 +190,7 @@ defmodule Site.PagesTest do
     end
   end
 
-  describe "privacy/1" do
+  describe "privacy/2" do
     test "writes the English page to privacy/index.html" do
       assert {"privacy/index.html", _html} = Pages.privacy(:en_us)
     end
@@ -242,7 +264,7 @@ defmodule Site.PagesTest do
     end
   end
 
-  describe "resume/2" do
+  describe "resume/3" do
     test "writes the English resume to resume/index.html", %{resume: resume} do
       assert {"resume/index.html", _html} = Pages.resume(:en_us, resume)
     end
@@ -501,7 +523,7 @@ defmodule Site.PagesTest do
     end
   end
 
-  describe "all/1" do
+  describe "all/2" do
     test "renders every page and text file, loading the resume data by default" do
       assert Enum.map(Pages.all(), &elem(&1, 0)) == [
                "index.html",
@@ -511,13 +533,33 @@ defmodule Site.PagesTest do
                "pt/resume/index.html",
                "pt/privacy/index.html",
                "llms.txt",
-               "404.html",
-               "_headers"
+               "404.html"
              ]
     end
 
     test "renders every file from the given resume", %{resume: resume} do
-      assert length(Pages.all(resume)) == 9
+      assert length(Pages.all(resume)) == 8
+    end
+
+    test "writes no _headers on GitHub Pages, which can't send them", %{resume: resume} do
+      refute List.keymember?(Pages.all(resume), "_headers", 0)
+    end
+
+    test "writes _headers on Cloudflare Pages", %{resume: resume} do
+      assert List.keymember?(Pages.all(resume, host: :cloudflare_pages), "_headers", 0)
+    end
+
+    test "puts the CSP in a <meta> of every page on GitHub Pages", %{resume: resume} do
+      for {file, html} <- Pages.all(resume), String.ends_with?(file, ".html") do
+        assert html =~ ~s(<meta http-equiv="Content-Security-Policy"), file
+      end
+    end
+
+    test "leaves the CSP to _headers on Cloudflare Pages", %{resume: resume} do
+      for {file, html} <- Pages.all(resume, host: :cloudflare_pages),
+          String.ends_with?(file, ".html") do
+        refute html =~ "Content-Security-Policy", file
+      end
     end
   end
 
@@ -604,7 +646,12 @@ defmodule Site.PagesTest do
     end
   end
 
-  describe "not_found/0" do
+  describe "not_found/1" do
+    test "puts the CSP before its redirect script" do
+      [head, _rest] = String.split(not_found(), "<script", parts: 2)
+      assert head =~ ~s(<meta http-equiv="Content-Security-Policy")
+    end
+
     test "writes to 404.html" do
       assert {"404.html", _html} = Pages.not_found()
     end
@@ -698,6 +745,10 @@ defmodule Site.PagesTest do
       assert {"_headers", _text} = Pages.headers()
     end
 
+    test "sends the full CSP" do
+      assert headers() =~ "Content-Security-Policy: " <> Pages.csp(:header)
+    end
+
     test "allows the inline theme script by its hash" do
       [_, script] = Regex.run(~r{<script>(.*?)</script>}, home(:en_us))
       hash = :sha256 |> :crypto.hash(script) |> Base.encode64()
@@ -723,6 +774,20 @@ defmodule Site.PagesTest do
 
     test "keeps the pages.dev addresses out of search engines" do
       assert headers() =~ "https://:project.pages.dev/*\n  X-Robots-Tag: noindex"
+    end
+  end
+
+  describe "csp/1" do
+    test "keeps frame-ancestors in the header" do
+      assert Pages.csp(:header) =~ "frame-ancestors 'none'"
+    end
+
+    test "leaves frame-ancestors out of the meta, where browsers ignore it" do
+      refute Pages.csp(:meta) =~ "frame-ancestors"
+    end
+
+    test "never allows inline code at large" do
+      refute Pages.csp(:meta) =~ "unsafe-inline"
     end
   end
 

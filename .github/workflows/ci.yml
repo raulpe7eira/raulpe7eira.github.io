@@ -88,6 +88,19 @@ jobs:
         run: |
           mix site.build --no-pdf
           git diff --exit-code docs/
-      - name: No broken references in docs/
+      # Prumo runs as the Action below (annotations on the PR), so only the PDFs here
+      - name: Resume PDFs match the sources
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: mix site.check
+        run: mix site.check --no-prumo
+      # Checks docs/ against the static-site standard (https://github.com/r3m-tech/prumo):
+      # references, unused files, SEO, JSON-LD, manifest, the CSP <meta>, HTML.
+      # Pinned to a commit (Dependabot bumps it): `mix site.check` runs this same
+      # version on the developer's machine, so a moved tag must not change it.
+      - name: Prumo
+        if: ${{ !cancelled() }}
+        uses: r3m-tech/prumo@493ba0a9097e56e7ddba6ac45ed134cb475c9e81 # v1.1.3
+        with:
+          host: github-pages
+          # embedded by the resume PDF only
+          ignore-unused: |
+            assets/fonts/inter-bold.woff2

@@ -2,7 +2,7 @@
 <html lang="<%= @lang %>" data-homes='<%= @homes %>'>
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<%= @csp_meta %>  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex" />
   <!-- Sends the visitor home at once, before anything paints (Lighthouse's meta-refresh audit only accepts 0 s) -->
   <script src="/assets/js/404.js"></script>
@@ -62,7 +62,7 @@
       </section>
 
       <footer>
-        <p><a href="https://www.r3m.tech/" target="_blank" rel="noopener noreferrer" aria-label="<%= locale.footer_label %>"><%= locale.made_with %> <span class="heart">&hearts;</span> <%= locale.by %> <span class="r3m">R3M</span> <span class="tech">TECH</span></a></p>
+        <p><a href="https://www.r3m.tech/" target="_blank" rel="noopener noreferrer"><%= locale.made_with %> <span class="heart" aria-hidden="true">&hearts;</span><span class="sr-only"><%= locale.love %></span> <%= locale.by %> <span class="r3m">R3M</span> <span class="tech">Tech</span></a></p>
       </footer>
     </div>
 <% end %>
