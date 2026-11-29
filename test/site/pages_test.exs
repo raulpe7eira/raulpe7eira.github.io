@@ -67,6 +67,22 @@ defmodule Site.PagesTest do
                ~s(<meta property="og:image" content="https://www.raulpe7eira.tech/assets/images/og-image.jpg" />)
     end
 
+    test "English language switch is named by its visible code, then where it goes" do
+      assert home(:en_us) =~ ~s(aria-label="EN, Ver em português" title="Ver em português">EN</a>)
+    end
+
+    test "Portuguese language switch is named by its visible code, then where it goes" do
+      assert home(:pt_br) =~ ~s(aria-label="PT, View in English" title="View in English">PT</a>)
+    end
+
+    test "English footer link reads the heart as love" do
+      assert home(:en_us) =~ ~s(aria-label="Made with love by R3M Tech">Made with)
+    end
+
+    test "Portuguese footer link reads the heart as love" do
+      assert home(:pt_br) =~ ~s(aria-label="Feito com amor por R3M Tech">Feito com)
+    end
+
     test "English language switch links to the Portuguese page" do
       assert home(:en_us) =~ ~s(<a class="lang-btn" href="/pt/" hreflang="pt-BR")
     end

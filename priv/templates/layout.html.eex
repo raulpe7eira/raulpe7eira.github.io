@@ -64,7 +64,7 @@
   <main>
     <div class="toolbar">
       <a <%= @page_btn_attrs %>><%= @page_btn_label %><span class="sw" aria-hidden="true"></span></a>
-      <a class="lang-btn" href="<%= @switch_href %>" hreflang="<%= @switch_lang %>" lang="<%= @switch_lang %>" aria-label="<%= @switch_label %>" title="<%= @switch_label %>"><%= @lang_code %></a>
+      <a class="lang-btn" href="<%= @switch_href %>" hreflang="<%= @switch_lang %>" lang="<%= @switch_lang %>" aria-label="<%= @lang_code %>, <%= @switch_label %>" title="<%= @switch_label %>"><%= @lang_code %></a>
       <div class="theme-wrap">
         <button class="theme-btn" aria-label="Change theme" title="Change theme">
           <svg viewBox="0 0 24 24"><use href="/assets/icons.svg#palette"/></svg>
@@ -95,7 +95,7 @@
 <%= @content %>
 
     <footer>
-      <p id="footer-<%= @lang_key %>"><a href="https://www.r3m.tech/" target="_blank" rel="noopener noreferrer" aria-label="R3M Tech"><%= @made_with %> <span class="heart">&hearts;</span> <%= @by %> <span class="r3m">R3M</span> <span class="tech">TECH</span></a></p>
+      <p id="footer-<%= @lang_key %>"><a href="https://www.r3m.tech/" target="_blank" rel="noopener noreferrer" aria-label="<%= @footer_label %>"><%= @made_with %> <span class="heart">&hearts;</span> <%= @by %> <span class="r3m">R3M</span> <span class="tech">TECH</span></a></p>
     </footer>
     <a <%= @privacy_btn_attrs %> aria-label="<%= @privacy_label %>" title="<%= @privacy_label %>"><svg viewBox="0 0 24 24"><use href="/assets/icons.svg#shield"/></svg></a>
   </main>
