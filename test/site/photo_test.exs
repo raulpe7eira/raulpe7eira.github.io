@@ -13,6 +13,7 @@ defmodule Site.PhotoTest do
                "assets/images/icons/favicon.svg",
                "assets/images/icons/icon-192.png",
                "assets/images/icons/icon-512.png",
+               "assets/images/icons/icon-maskable-512.png",
                "favicon.ico"
              ]
     end
@@ -46,6 +47,10 @@ defmodule Site.PhotoTest do
     test "builds the manifest icons at 192 and 512 pixels", %{tmp_dir: dir} do
       icons = ["assets/images/icons/icon-192.png", "assets/images/icons/icon-512.png"]
       assert Enum.map(icons, &(dir |> favicon(&1) |> Image.width())) == [192, 512]
+    end
+
+    test "builds the maskable manifest icon at 512 pixels", %{tmp_dir: dir} do
+      assert dir |> favicon("assets/images/icons/icon-maskable-512.png") |> Image.width() == 512
     end
 
     test "puts a transparent photo on white", %{tmp_dir: dir} do

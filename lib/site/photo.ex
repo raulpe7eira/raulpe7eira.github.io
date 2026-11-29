@@ -12,6 +12,9 @@ defmodule Site.Photo do
     * `assets/images/icons/apple-touch-icon.png` (180), for iOS home screens
     * `assets/images/icons/icon-192.png` and `icon-512.png`, for the web
       manifest (Android) and the JSON-LD `image`
+    * `assets/images/icons/icon-maskable-512.png`, the manifest's maskable
+      icon (Android crops it to its own shape): the photo full-bleed, since
+      the face already sits inside the 80% safe zone
 
   The avatar (`avatar/1`): `assets/images/avatar.jpg` (240, twice the 120
   pixels the home page shows).
@@ -27,7 +30,8 @@ defmodule Site.Photo do
     {"assets/images/icons/favicon-96x96.png", 96},
     {"assets/images/icons/apple-touch-icon.png", 180},
     {"assets/images/icons/icon-192.png", 192},
-    {"assets/images/icons/icon-512.png", 512}
+    {"assets/images/icons/icon-512.png", 512},
+    {"assets/images/icons/icon-maskable-512.png", 512}
   ]
   @svg {"assets/images/icons/favicon.svg", 96}
   @avatar {"assets/images/avatar.jpg", 240}

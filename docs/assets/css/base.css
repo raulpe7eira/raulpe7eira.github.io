@@ -5,8 +5,18 @@
 @font-face { font-family: 'Inter'; font-style: normal; font-weight: 400; font-display: swap; src: url('/assets/fonts/inter-regular.woff2') format('woff2'); }
 @font-face { font-family: 'Inter'; font-style: italic; font-weight: 400; font-display: swap; src: url('/assets/fonts/inter-italic.woff2') format('woff2'); }
 @font-face { font-family: 'Inter'; font-style: normal; font-weight: 600; font-display: swap; src: url('/assets/fonts/inter-semibold.woff2') format('woff2'); }
+/* Until Inter arrives, a system font scaled to Inter's metrics, so the text wraps (almost) the same and
+   nothing moves when the font swaps in (layout shift): Arial (Windows, macOS, iOS) or Liberation Sans
+   (Linux, same metrics as Arial), else Roboto (Android). Values from @capsizecss/metrics, as next/font
+   computes them: size-adjust = Inter's average width / the fallback's; the overrides = Inter's / size-adjust. */
+@font-face { font-family: 'Inter Fallback'; src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans'); size-adjust: 107.12%; ascent-override: 90.44%; descent-override: 22.52%; line-gap-override: 0%; }
+@font-face { font-family: 'Inter Fallback Roboto'; src: local('Roboto'), local('Roboto-Regular'); size-adjust: 107.35%; ascent-override: 90.24%; descent-override: 22.47%; line-gap-override: 0%; }
 
 :root {
+  /* Secondary text: halfway between --comment and --fg, 4.5:1 on the content box in every theme
+     (--comment alone is not; keep it for lines, dots and icons). Resolved per theme, since the
+     themes override --comment and --fg on the same <html>. */
+  --muted: color-mix(in srgb, var(--comment), var(--fg));
   --bg: #282a36;
   --fg: #f8f8f2;
   --comment: #6272a4;
@@ -26,7 +36,7 @@
 }
 
 body {
-  font-family: 'Inter', sans-serif;
+  font-family: 'Inter', 'Inter Fallback', 'Inter Fallback Roboto', sans-serif;
   background-color: var(--bg);
   color: var(--fg);
   line-height: 1.6;
@@ -236,7 +246,7 @@ footer {
   margin-top: 1.5rem;
   margin-bottom: -1rem;
   font-size: 0.85rem;
-  color: var(--comment);
+  color: var(--muted);
 }
 
 footer p {
@@ -257,7 +267,8 @@ footer a:hover {
 }
 
 /* On hover the heart also beats (grows, double beat, back) */
-footer .heart { display: inline-block; }
+/* ♥ is not in the Inter subset: keep it from the system font, not the Arial fallback */
+footer .heart { display: inline-block; font-family: sans-serif; }
 footer a:hover .heart { animation: heartbeat 0.9s ease-in-out; }
 @keyframes heartbeat {
   0%   { transform: scale(1); }
