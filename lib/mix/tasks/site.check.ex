@@ -1,10 +1,13 @@
 defmodule Mix.Tasks.Site.Check do
-  @shortdoc "Checks docs/ for broken local links, unused files and stale PDFs"
+  @shortdoc "Checks that the resume PDFs in docs/ match the current sources"
   @moduledoc """
-  Checks the published site for references that point to nothing, for
-  assets or downloads that no page uses (see `Site.Check`) and for resume
-  PDFs printed from older sources (see `Site.PdfStamp`), and fails listing
-  them.
+  Fails listing the resume PDFs printed from older sources (see
+  `Site.PdfStamp`): after changing `data/`, the resume templates, the Gettext
+  text or the fonts, run `mix site.build` with the PDFs.
+
+  The rest of `docs/` (broken references, unused files, SEO, HTML, ...) is
+  checked by Prumo (`r3m-tech/prumo`), in CI and in the static-site skill's
+  `qa.sh`.
 
       mix site.check
 
@@ -23,23 +26,13 @@ defmodule Mix.Tasks.Site.Check do
 
     Mix.Task.run("compile")
 
-    broken = Site.Check.run(root)
-    unused = Site.Check.unused(root)
-    stale = PdfStamp.stale(root)
+    case PdfStamp.stale(root) do
+      [] ->
+        Mix.shell().info("#{root}/: resume PDFs up to date")
 
-    for {file, reference} <- broken, do: Mix.shell().error("#{file}: #{reference}")
-    for file <- unused, do: Mix.shell().error("#{file}: unused")
-    for file <- stale, do: Mix.shell().error("#{file}: out of date, run `mix site.build`")
-
-    case {broken, unused, stale} do
-      {[], [], []} ->
-        Mix.shell().info("#{root}/: no broken references, unused files or stale PDFs")
-
-      _problems ->
-        Mix.raise(
-          "#{length(broken)} broken reference(s), #{length(unused)} unused file(s) " <>
-            "and #{length(stale)} stale PDF(s) in #{root}/"
-        )
+      stale ->
+        for file <- stale, do: Mix.shell().error("#{file}: out of date, run `mix site.build`")
+        Mix.raise("#{length(stale)} stale PDF(s) in #{root}/")
     end
   end
 end

@@ -2,7 +2,7 @@
 <html lang="<%= @lang %>" data-homes='<%= @homes %>'>
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<%= @csp_meta %>  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex" />
   <!-- Sends the visitor home at once, before anything paints (Lighthouse's meta-refresh audit only accepts 0 s) -->
   <script src="/assets/js/404.js"></script>

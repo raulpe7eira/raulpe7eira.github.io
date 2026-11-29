@@ -88,6 +88,16 @@ jobs:
         run: |
           mix site.build --no-pdf
           git diff --exit-code docs/
-      - name: No broken references in docs/
+      - name: Resume PDFs match the sources
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: mix site.check
+      # Checks docs/ against the static-site standard (https://github.com/r3m-tech/prumo):
+      # references, unused files, SEO, JSON-LD, manifest, the CSP <meta>, HTML.
+      - name: Prumo
+        if: ${{ !cancelled() }}
+        uses: r3m-tech/prumo@v1
+        with:
+          host: github-pages
+          # embedded by the resume PDF only
+          ignore-unused: |
+            assets/fonts/inter-bold.woff2

@@ -2,15 +2,17 @@
 <html lang="<%= @lang %>">
 
 <head>
+  <meta charset="UTF-8" />
+<%= @csp_meta %>
   <!-- Analytics: GA4 only on www.raulpe7eira.tech and only after consent (banner below) -->
   <script async src="/assets/js/analytics.js"></script>
 
-  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
   <title><%= @title %></title>
   <meta name="description" content="<%= @description %>" />
   <meta name="author" content="raulpe7eira" />
+  <meta name="robots" content="index,follow,max-image-preview:large" />
 
   <!-- Open Graph -->
   <meta property="og:type" content="<%= @og_type %>" />

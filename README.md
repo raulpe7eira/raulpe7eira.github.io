@@ -30,7 +30,7 @@ Requires Erlang/OTP and Elixir as pinned in `mise.toml` (`mise install`). Comman
 mix deps.get
 mix site.build      # render the pages and the resume PDFs into docs/ (--no-pdf skips the PDFs)
 mix site.server     # build, serve docs/ at http://localhost:8000 and rebuild on changes (--no-pdf, --no-build, --no-watch)
-mix site.check      # fail on broken local links or unused files in docs/
+mix site.check      # fail on resume PDFs printed from older sources
 mix precommit       # compile with warnings as errors, format, credo, hex audit, tests with coverage, site.check
 ```
 
@@ -71,7 +71,7 @@ mix site.images screenshots                              # home page screenshots
 | `docs/assets/` | CSS, JS, fonts and images |
 | `docs/downloads/` | resume PDFs (generated) |
 
-CI (GitHub Actions) runs the same checks, posts coverage to Codecov (minimum 90%, enforced by ExCoveralls; on PRs, total coverage may not drop more than 1% and changed lines need 70%) and fails if `mix site.build --no-pdf` changes anything in `docs/` or `mix site.check` finds a problem. Dependabot keeps Mix deps and GitHub Actions up to date.
+CI (GitHub Actions) runs the same checks, posts coverage to Codecov (minimum 90%, enforced by ExCoveralls; on PRs, total coverage may not drop more than 1% and changed lines need 70%) and fails if `mix site.build --no-pdf` changes anything in `docs/`, `mix site.check` finds a stale PDF or [Prumo](https://github.com/r3m-tech/prumo) finds a problem in `docs/` (broken references, unused files, SEO, HTML, the CSP). Dependabot keeps Mix deps and GitHub Actions up to date.
 
 ## Previous version
 
