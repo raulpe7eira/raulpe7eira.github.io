@@ -17,7 +17,10 @@ document.querySelectorAll(".page-btn, .privacy-btn").forEach(function (a) {
 // Header intro: replay the header hover (grow, spin the photo, shrink back) when the
 // site is entered, reloaded or opened in a new tab, but not when navigating inside it
 (function () {
-  var link = document.querySelector(".profile-link");
+  // the visible one (404.html has one header per language, all but one hidden)
+  var link = Array.prototype.find.call(document.querySelectorAll(".profile-link"), function (el) {
+    return el.getClientRects().length > 0;
+  });
   if (!link || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   var nav = performance.getEntriesByType("navigation")[0];
   var type = nav ? nav.type : "navigate";

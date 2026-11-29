@@ -609,20 +609,87 @@ defmodule Site.PagesTest do
       assert {"404.html", _html} = Pages.not_found()
     end
 
-    test "sends unknown Portuguese addresses to the Portuguese home" do
-      assert not_found() =~ ~s(data-homes='["/pt/"]')
+    test "maps the Portuguese home to its language" do
+      assert not_found() =~ ~s(data-homes='{"/pt/":"pt-BR"}')
     end
 
-    test "redirects with a script file, not inline code" do
-      assert not_found() =~ ~s(<script defer src="/assets/js/404.js"></script>)
+    test "redirects with a script file in the head, before anything paints" do
+      [head, _body] = String.split(not_found(), "</head>")
+      assert head =~ ~s(<script src="/assets/js/404.js"></script>)
     end
 
-    test "has no inline script or style" do
-      refute not_found() =~ ~r/<script>|<style/
+    test "goes home without JavaScript" do
+      assert not_found() =~
+               ~s(<noscript><meta http-equiv="refresh" content="0; url=/" /></noscript>)
+    end
+
+    test "has no inline script but the theme snippet, and no inline style" do
+      [_ | inline] = String.split(not_found(), "<script>")
+      assert length(inline) == 1
+      assert not_found() =~ ~S|<script>try{var t=localStorage.getItem("theme")|
+      refute not_found() =~ ~r/<style|style="/
+    end
+
+    test "loads the site styles, then its own" do
+      assert not_found() =~
+               ~s(<link rel="stylesheet" href="/assets/css/base.css" />\n  <link rel="stylesheet" href="/assets/css/404.css" />)
+    end
+
+    test "is not indexed" do
+      assert not_found() =~ ~s(<meta name="robots" content="noindex" />)
+    end
+
+    test "loads no analytics" do
+      refute not_found() =~ "analytics.js"
+      refute not_found() =~ ~s(id="consent")
     end
 
     test "is in the default locale" do
       assert not_found() =~ ~s(<html lang="en-US" )
+    end
+
+    test "has the message in every language" do
+      assert not_found() =~ ~s(<h1><span class="oops">Oops!</span> Page not found</h1>)
+      assert not_found() =~ ~s(<h1><span class="oops">Oops!</span> Página não encontrada</h1>)
+    end
+
+    test "has one block per language" do
+      assert not_found() =~ ~s(<div class="locale" data-locale="en-US" lang="en-US">)
+      assert not_found() =~ ~s(<div class="locale" data-locale="pt-BR" lang="pt-BR">)
+    end
+
+    test "links the header to the home of each language" do
+      assert not_found() =~ ~s(<a class="profile-link" href="/" )
+      assert not_found() =~ ~s(<a class="profile-link" href="/pt/" )
+    end
+
+    test "has no heading but the h1" do
+      refute not_found() =~ ~r/<h[2-6]/
+    end
+
+    test "has the resume switch of each language" do
+      assert not_found() =~ ~s(<a data-locale="en-US" class="page-btn" href="/resume/" )
+      assert not_found() =~ ~s(<a data-locale="pt-BR" class="page-btn" href="/pt/resume/" )
+    end
+
+    test "switches language to the other home" do
+      assert not_found() =~ ~s(class="lang-btn" href="/pt/" hreflang="pt-BR")
+      assert not_found() =~ ~s(class="lang-btn" href="/" hreflang="en-US")
+    end
+
+    test "labels the language switch in the language it switches to" do
+      assert not_found() =~ ~s(aria-label="EN, Ver em português")
+      assert not_found() =~ ~s(aria-label="PT, View in English")
+    end
+
+    test "has the privacy shield of each language" do
+      assert not_found() =~ ~s(<a data-locale="en-US" class="privacy-btn" href="/privacy/" )
+      assert not_found() =~ ~s(<a data-locale="pt-BR" class="privacy-btn" href="/pt/privacy/" )
+    end
+
+    test "has the theme panel" do
+      assert not_found() =~ ~s(id="theme-panel")
+      assert not_found() =~ ~s(<script defer src="/assets/js/theme.js"></script>)
     end
   end
 

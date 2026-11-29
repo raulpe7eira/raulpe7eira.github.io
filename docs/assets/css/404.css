@@ -1,14 +1,65 @@
-/* 404.html only: shown for a moment while 404.js redirects to the home page */
-body {
-  margin: 0;
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  background: #282a36;
-  color: #f8f8f2;
-  font: 16px/1.6 Inter, system-ui, sans-serif;
+/* 404.html only, loaded after base.css. 404.js sends visitors home at once;
+   meanwhile only the body background (the saved theme's --bg, as on the home
+   page) is painted, so nothing flashes. If the redirect doesn't happen, the
+   page shows up after 2 s. */
+body > * {
+  opacity: 0;
+  animation: show 0s 2s forwards;
 }
 
-a {
-  color: #ff79c6;
+@keyframes show {
+  to {
+    opacity: 1;
+  }
+}
+
+/* Everything per language ([data-locale]: content, toolbar links, privacy
+   shield) shows only in the language 404.js put on <html> (en-US by default) */
+html[lang="en-US"] [data-locale]:not([data-locale="en-US"]),
+html[lang="pt-BR"] [data-locale]:not([data-locale="pt-BR"]) { display: none; }
+
+/* The site name in the header looks like the h1 of the other pages */
+.site-name {
+  font-size: 2.6rem;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--pink);
+  margin: 0;
+  text-align: inherit;
+}
+
+.message {
+  padding: 3rem 0 2.5rem;
+  text-align: center;
+}
+
+.message h1 {
+  font-size: 1.8rem;
+  line-height: 1.3;
+  color: var(--fg);
+  margin-bottom: 0.75rem;
+}
+
+.message .oops {
+  display: block;
+  font-size: clamp(3.5rem, 12vw, 5.5rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.75rem;
+  color: var(--pink);
+}
+
+.message p {
+  text-align: center;
+  margin: 0;
+}
+
+@media (max-width: 768px) {
+  .site-name { font-size: 2rem; }
+  .message { padding: 2rem 0 1.5rem; }
+  .message h1 { font-size: 1.5rem; }
+}
+
+@media (max-width: 480px) {
+  .site-name { font-size: 1.7rem; }
 }

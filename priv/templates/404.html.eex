@@ -4,12 +4,75 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex" />
-  <title>raulpe7eira</title>
-  <script defer src="/assets/js/404.js"></script>
+  <!-- Sends the visitor home at once, before anything paints (Lighthouse's meta-refresh audit only accepts 0 s) -->
+  <script src="/assets/js/404.js"></script>
   <noscript><meta http-equiv="refresh" content="0; url=/" /></noscript>
+  <title><%= @title %></title>
+  <link rel="icon" href="/favicon.ico" sizes="32x32" />
+  <link rel="icon" type="image/svg+xml" href="/assets/images/icons/favicon.svg" />
+  <meta name="theme-color" content="#282a36" />
+  <link rel="preload" href="/assets/fonts/inter-regular.woff2" as="font" type="font/woff2" crossorigin />
+  <script><%= @theme_script %></script>
+  <link rel="stylesheet" href="/assets/css/base.css" />
   <link rel="stylesheet" href="/assets/css/404.css" />
 </head>
+
 <body>
-  <p><a href="/">raulpe7eira.tech</a></p>
+  <!-- Shown only if the redirect doesn't happen (404.css), in the language 404.js put on <html> -->
+  <div class="hero" aria-hidden="true"></div>
+
+  <main class="notfound">
+    <div class="toolbar">
+<%= for locale <- @locales do %>
+      <a data-locale="<%= locale.lang %>" <%= locale.page_btn_attrs %>><%= locale.page_btn_label %><span class="sw" aria-hidden="true"></span></a>
+      <a data-locale="<%= locale.lang %>" class="lang-btn" href="<%= locale.switch_href %>" hreflang="<%= locale.switch_lang %>" lang="<%= locale.switch_lang %>" aria-label="<%= locale.lang_code %>, <%= locale.switch_label %>" title="<%= locale.switch_label %>"><%= locale.lang_code %></a>
+<% end %>
+      <div class="theme-wrap">
+        <button class="theme-btn" aria-label="Change theme" title="Change theme">
+          <svg viewBox="0 0 24 24"><use href="/assets/icons.svg#palette"/></svg>
+        </button>
+        <div id="theme-panel" class="theme-panel" hidden>
+          <button data-theme="dracula"><span class="theme-dot"></span>Dracula</button>
+          <button data-theme="nord"><span class="theme-dot"></span>Nord</button>
+          <button data-theme="gruvbox"><span class="theme-dot"></span>Gruvbox</button>
+          <button data-theme="catppuccin"><span class="theme-dot"></span>Catppuccin</button>
+          <button data-theme="solarized"><span class="theme-dot"></span>Solarized</button>
+          <button data-theme="tokyonight"><span class="theme-dot"></span>Tokyo Night</button>
+          <button data-theme="rosepine"><span class="theme-dot"></span>Rose Pine</button>
+          <button data-theme="onedark"><span class="theme-dot"></span>One Dark</button>
+          <button data-theme="dark"><span class="theme-dot"></span>Dark</button>
+        </div>
+      </div>
+    </div>
+<%= for locale <- @locales do %>
+    <div class="locale" data-locale="<%= locale.lang %>" lang="<%= locale.lang %>">
+      <header class="profile">
+        <a class="profile-link" href="<%= locale.home_path %>" title="raulpe7eira.tech">
+        <span class="avatar-wrap"><img class="avatar" src="/assets/images/avatar.jpg" alt="<%= locale.avatar_alt %>" width="120" height="120" /></span>
+        <div class="title-container">
+          <p class="site-name">raulpe7eira</p>
+          <p class="subtitle"><%= locale.subtitle %></p>
+        </div>
+        </a>
+      </header>
+
+      <section class="message">
+        <h1><span class="oops"><%= locale.oops %></span> <%= locale.title %></h1>
+        <p><%= locale.text %></p>
+      </section>
+
+      <footer>
+        <p><a href="https://www.r3m.tech/" target="_blank" rel="noopener noreferrer" aria-label="<%= locale.footer_label %>"><%= locale.made_with %> <span class="heart">&hearts;</span> <%= locale.by %> <span class="r3m">R3M</span> <span class="tech">TECH</span></a></p>
+      </footer>
+    </div>
+<% end %>
+<%= for locale <- @locales do %>
+    <a data-locale="<%= locale.lang %>" <%= locale.privacy_btn_attrs %> aria-label="<%= locale.privacy_label %>" title="<%= locale.privacy_label %>"><svg viewBox="0 0 24 24"><use href="/assets/icons.svg#shield"/></svg></a>
+<% end %>
+  </main>
+
+  <script defer src="/assets/js/theme.js"></script>
+  <script defer src="/assets/js/nav.js"></script>
 </body>
+
 </html>

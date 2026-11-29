@@ -4,11 +4,26 @@
 // ([data-consent-reset]) that clears it, deletes the _ga cookies and shows the
 // banner again. GA4 loads only on www.raulpe7eira.tech; add ?ga=debug to the URL to
 // load it elsewhere (e.g. localhost) in debug mode, for the rest of the tab.
+// 404.html sends visitors to their home with ?notfound=<address>
+// (assets/js/404.js): that address is taken out of the URL at once and, with
+// consent (now or when the visitor accepts the banner), sent as a
+// page_not_found event (missing_path). Register missing_path as an
+// event-scoped custom dimension in GA4 to see it in reports.
 (function () {
   var KEY = "analytics-consent";
   var ID = "G-4QXLD8YPLP";
   var debug = debugMode();
   var enabled = location.hostname === "www.raulpe7eira.tech" || debug;
+  var notFound = takeNotFound();
+
+  // The address a 404 sent here from, removed from the URL before GA4 reads it
+  function takeNotFound() {
+    var match = /[?&]notfound=([^&#]*)/.exec(location.search);
+    if (!match) return null;
+    var rest = location.search.replace(/[?&]notfound=[^&#]*/, "").replace(/^&/, "?");
+    try { history.replaceState(null, "", location.pathname + rest + location.hash); } catch (e) {}
+    try { return decodeURIComponent(match[1]); } catch (e) { return match[1]; }
+  }
 
   // ?ga=debug is remembered for the tab (sessionStorage), so it survives
   // following links (e.g. to the privacy page) and reloads
@@ -43,6 +58,10 @@
     window.gtag = function () { dataLayer.push(arguments); };
     gtag("js", new Date());
     gtag("config", ID, debug ? { debug_mode: true } : {});
+    if (notFound) {
+      gtag("event", "page_not_found", { missing_path: notFound });
+      notFound = null;
+    }
   }
 
   // GA4 sets _ga and _ga_<id> on the site's domain (with a leading dot)
