@@ -76,5 +76,27 @@ defmodule Mix.Tasks.Site.CheckTest do
         Check.run(["--root", root])
       end
     end
+
+    test "fails without running Prumo when it isn't pinned to a commit", %{tmp_dir: root} do
+      Application.put_env(:site, :prumo_cli, PassingPrumo)
+      workflow = Path.join(root, "ci.yml")
+      File.write!(workflow, "      - uses: r3m-tech/prumo@v1\n")
+
+      assert_raise Mix.Error, ~r/not to a commit SHA/, fn ->
+        Check.run(["--root", root, "--workflow", workflow])
+      end
+
+      refute_received {:prumo, _root, _args, _ref}
+    end
+
+    test "fails without running Prumo when the workflow has no Prumo step", %{tmp_dir: root} do
+      Application.put_env(:site, :prumo_cli, PassingPrumo)
+
+      assert_raise Mix.Error, ~r/no r3m-tech\/prumo step/, fn ->
+        Check.run(["--root", root, "--workflow", Path.join(root, "missing.yml")])
+      end
+
+      refute_received {:prumo, _root, _args, _ref}
+    end
   end
 end

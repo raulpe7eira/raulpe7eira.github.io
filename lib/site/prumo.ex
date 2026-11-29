@@ -22,6 +22,24 @@ defmodule Site.Prumo do
   end
 
   @doc """
+  The commit the `r3m-tech/prumo` step in `workflow` is pinned to, as
+  `{:ok, sha}`. Fails closed: a step pinned to a tag (which can be moved to
+  unreviewed code), or no step found, is `{:error, reason}`, never a
+  fallback version, since `mix site.check` runs that code locally.
+  """
+  def pin(workflow) do
+    case ref(workflow) do
+      nil ->
+        {:error, "no r3m-tech/prumo step found in the workflow, so Prumo's version is unknown"}
+
+      ref ->
+        if ref =~ ~r/^[0-9a-f]{40}$/,
+          do: {:ok, ref},
+          else: {:error, "Prumo is pinned to #{ref}, not to a commit SHA: pin it in the workflow"}
+    end
+  end
+
+  @doc """
   The CLI arguments for the `with:` of the `r3m-tech/prumo` step in
   `workflow` (the YAML text of a workflow); `[]` when there is no such step.
   """

@@ -46,6 +46,24 @@ defmodule Site.PrumoTest do
     end
   end
 
+  describe "pin/1" do
+    test "returns the commit the step is pinned to" do
+      workflow =
+        "      - uses: r3m-tech/prumo@bb7064743cce8b168ca2e493edfdf73c3bba8dd5 # v1.1.2\n"
+
+      assert Prumo.pin(workflow) == {:ok, "bb7064743cce8b168ca2e493edfdf73c3bba8dd5"}
+    end
+
+    test "refuses a tag, which can be moved to other code" do
+      assert {:error, "Prumo is pinned to v1, not to a commit SHA" <> _rest} =
+               Prumo.pin(@workflow)
+    end
+
+    test "refuses a workflow without the step instead of falling back to a version" do
+      assert {:error, "no r3m-tech/prumo step found" <> _rest} = Prumo.pin("")
+    end
+  end
+
   describe "args/1" do
     test "passes the step's options as flags" do
       assert ["--creator", "https://www.r3m.tech/#org", "--host", "github-pages" | _rest] =

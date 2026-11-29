@@ -1,13 +1,13 @@
 defmodule Site.Prumo.Cli do
   @moduledoc """
-  Runs Prumo's CLI on a folder with Node, at the version CI pins (a commit
-  SHA, read from the workflow by `Site.Prumo.ref/1`): the code that runs on
-  the developer's machine only changes when a reviewed PR bumps the pin.
+  Runs Prumo's CLI on a folder with Node, at the commit CI pins (read from
+  the workflow by `Site.Prumo.pin/1`): the code that runs on the
+  developer's machine only changes when a reviewed PR bumps the pin. Only
+  commit SHAs are accepted, never a tag, which can be moved.
 
   A commit's CLI never changes, so it is downloaded once into
-  `_build/prumo/<sha>.mjs` and reused (offline too). A tag moves, so it is
-  downloaded on every run, falling back to the last copy when offline.
-  Left out of coverage: it needs the network and Node.
+  `_build/prumo/<sha>.mjs` and reused (offline too). Left out of coverage:
+  it needs the network and Node.
   """
 
   @doc """
@@ -15,9 +15,10 @@ defmodule Site.Prumo.Cli do
   checks. Returns `:ok`, or `{:error, reason}` when a check fails or Prumo
   can't run.
   """
-  def run(root, args, ref) do
-    with {:ok, node} <- find_node(),
-         {:ok, cli} <- cli(ref) do
+  def run(root, args, sha) do
+    with :ok <- commit(sha),
+         {:ok, node} <- find_node(),
+         {:ok, cli} <- cli(sha) do
       {output, status} = System.cmd(node, [cli, root | args], stderr_to_stdout: true)
 
       output
@@ -37,34 +38,33 @@ defmodule Site.Prumo.Cli do
   end
 
   # saved as .mjs: the CLI is an ES module
-  defp cli(ref) do
-    path = Path.expand(Path.join([Mix.Project.build_path(), "..", "prumo", ref <> ".mjs"]))
-
-    if commit?(ref) and File.exists?(path), do: {:ok, path}, else: fetch(ref, path)
+  defp commit(sha) do
+    if sha =~ ~r/^[0-9a-f]{40}$/,
+      do: :ok,
+      else: {:error, "Prumo must be pinned to a commit SHA, got #{sha}"}
   end
 
-  defp commit?(ref), do: ref =~ ~r/^[0-9a-f]{40}$/
+  defp cli(sha) do
+    path = Path.expand(Path.join([Mix.Project.build_path(), "..", "prumo", sha <> ".mjs"]))
 
-  defp fetch(ref, path) do
-    case download(ref) do
+    if File.exists?(path), do: {:ok, path}, else: fetch(sha, path)
+  end
+
+  defp fetch(sha, path) do
+    case download(sha) do
       {:ok, body} ->
         File.mkdir_p!(Path.dirname(path))
         File.write!(path, body)
         {:ok, path}
 
       {:error, reason} ->
-        if File.exists?(path) do
-          Mix.shell().info("Prumo: download failed (#{reason}), using the copy in #{path}")
-          {:ok, path}
-        else
-          {:error, "can't download Prumo (#{reason}) and there is no local copy"}
-        end
+        {:error, "can't download Prumo #{sha} (#{reason})"}
     end
   end
 
-  defp download(ref) do
+  defp download(sha) do
     {:ok, _apps} = Application.ensure_all_started([:inets, :ssl])
-    url = ~c"https://raw.githubusercontent.com/r3m-tech/prumo/#{ref}/dist/cli.js"
+    url = ~c"https://raw.githubusercontent.com/r3m-tech/prumo/#{sha}/dist/cli.js"
 
     ssl = [
       verify: :verify_peer,

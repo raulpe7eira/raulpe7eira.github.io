@@ -7,10 +7,10 @@ defmodule Mix.Tasks.Site.Check do
       changing `data/`, the resume templates, the Gettext text or the fonts,
       run `mix site.build` with the PDFs
     * everything Prumo (`r3m-tech/prumo`) checks: broken references, unused
-      files, SEO, JSON-LD, manifest, the CSP, HTML. It runs the version and
+      files, SEO, JSON-LD, manifest, the CSP, HTML. It runs the commit and
       the options of the Prumo step in `.github/workflows/ci.yml` (see
-      `Site.Prumo`), so `mix precommit` finds what CI would. Needs Node
-      (`mise.toml`)
+      `Site.Prumo`), so `mix precommit` finds what CI would; it fails if
+      that step isn't pinned to a commit SHA. Needs Node (`mise.toml`)
 
       mix site.check
 
@@ -18,6 +18,7 @@ defmodule Mix.Tasks.Site.Check do
 
     * `--root` - check another folder instead of `docs/`
     * `--no-prumo` - only the PDFs (CI, which runs Prumo as an Action)
+    * `--workflow` - read Prumo's pin and options from another workflow
   """
   use Mix.Task
 
@@ -28,13 +29,16 @@ defmodule Mix.Tasks.Site.Check do
 
   @impl Mix.Task
   def run(args) do
-    {opts, _args} = OptionParser.parse!(args, strict: [root: :string, prumo: :boolean])
+    {opts, _args} =
+      OptionParser.parse!(args, strict: [root: :string, prumo: :boolean, workflow: :string])
+
     root = Keyword.get(opts, :root, "docs")
+    workflow = Keyword.get(opts, :workflow, @workflow)
 
     Mix.Task.run("compile")
 
     pdfs = check_pdfs(root)
-    prumo = if Keyword.get(opts, :prumo, true), do: check_prumo(root), else: :ok
+    prumo = if Keyword.get(opts, :prumo, true), do: check_prumo(root, workflow), else: :ok
 
     case Enum.reject([pdfs, prumo], &(&1 == :ok)) do
       [] -> :ok
@@ -53,14 +57,16 @@ defmodule Mix.Tasks.Site.Check do
     end
   end
 
-  defp check_prumo(root) do
-    workflow = if File.exists?(@workflow), do: File.read!(@workflow), else: ""
-    ref = Prumo.ref(workflow) || "v1"
-    args = Prumo.args(workflow)
+  defp check_prumo(root, path) do
+    workflow = if File.exists?(path), do: File.read!(path), else: ""
 
-    Mix.shell().info("Prumo @#{ref} " <> Enum.join(args, " "))
+    # fails closed: never a fallback version, since this code runs locally
+    with {:ok, sha} <- Prumo.pin(workflow) do
+      args = Prumo.args(workflow)
+      Mix.shell().info("Prumo @#{sha} " <> Enum.join(args, " "))
 
-    # tests swap the runner (network and Node) for a fake one
-    Application.get_env(:site, :prumo_cli, Prumo.Cli).run(root, args, ref)
+      # tests swap the runner (network and Node) for a fake one
+      Application.get_env(:site, :prumo_cli, Prumo.Cli).run(root, args, sha)
+    end
   end
 end
