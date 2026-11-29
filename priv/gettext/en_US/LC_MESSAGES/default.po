@@ -295,22 +295,22 @@ msgstr "Privacy"
 msgid "privacy.description"
 msgstr "What raulpe7eira.tech collects (Google Analytics, only with your consent) and how to change your cookie choice."
 
-#: lib/site/pages.ex:298
+#: lib/site/pages.ex:300
 #, elixir-autogen
 msgid "footer.privacy"
 msgstr "Privacy"
 
-#: lib/site/pages.ex:299
+#: lib/site/pages.ex:301
 #, elixir-autogen
 msgid "consent.text"
 msgstr "We use analytics cookies only if you accept."
 
-#: lib/site/pages.ex:300
+#: lib/site/pages.ex:302
 #, elixir-autogen
 msgid "consent.accept"
 msgstr "Accept"
 
-#: lib/site/pages.ex:301
+#: lib/site/pages.ex:303
 #, elixir-autogen
 msgid "consent.decline"
 msgstr "Decline"
@@ -374,3 +374,8 @@ msgstr "today"
 #, elixir-autogen, elixir-format
 msgid "resume.languages"
 msgstr "Languages"
+
+#: lib/site/pages.ex:297
+#, elixir-autogen, elixir-format
+msgid "footer.label"
+msgstr "Made with love by R3M Tech"
