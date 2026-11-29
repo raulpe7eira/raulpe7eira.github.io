@@ -62,7 +62,7 @@
       </section>
 
       <footer>
-        <p><a href="https://www.r3m.tech/" target="_blank" rel="noopener noreferrer" aria-label="<%= locale.footer_label %>"><%= locale.made_with %> <span class="heart">&hearts;</span> <%= locale.by %> <span class="r3m">R3M</span> <span class="tech">TECH</span></a></p>
+        <p><a href="https://www.r3m.tech/" target="_blank" rel="noopener noreferrer"><%= locale.made_with %> <span class="heart" aria-hidden="true">&hearts;</span><span class="sr-only"><%= locale.love %></span> <%= locale.by %> <span class="r3m">R3M</span> <span class="tech">Tech</span></a></p>
       </footer>
     </div>
 <% end %>

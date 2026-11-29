@@ -1,38 +1,60 @@
 defmodule Mix.Tasks.Site.Check do
-  @shortdoc "Checks that the resume PDFs in docs/ match the current sources"
+  @shortdoc "Checks docs/: resume PDFs up to date, then Prumo as in CI"
   @moduledoc """
-  Fails listing the resume PDFs printed from older sources (see
-  `Site.PdfStamp`): after changing `data/`, the resume templates, the Gettext
-  text or the fonts, run `mix site.build` with the PDFs.
+  Checks the published site and fails listing the problems:
 
-  The rest of `docs/` (broken references, unused files, SEO, HTML, ...) is
-  checked by Prumo (`r3m-tech/prumo`), in CI and in the static-site skill's
-  `qa.sh`.
+    * resume PDFs printed from older sources (see `Site.PdfStamp`): after
+      changing `data/`, the resume templates, the Gettext text or the fonts,
+      run `mix site.build` with the PDFs
+    * everything Prumo (`r3m-tech/prumo`) checks: broken references, unused
+      files, SEO, JSON-LD, manifest, the CSP, HTML. It runs with the options
+      of the Prumo step in `.github/workflows/ci.yml` (see `Site.Prumo`), so
+      `mix precommit` finds what CI would. Needs Node (`mise.toml`)
 
       mix site.check
 
   ## Options
 
     * `--root` - check another folder instead of `docs/`
+    * `--no-prumo` - only the PDFs (CI, which runs Prumo as an Action)
   """
   use Mix.Task
 
   alias Site.PdfStamp
+  alias Site.Prumo
+
+  @workflow ".github/workflows/ci.yml"
 
   @impl Mix.Task
   def run(args) do
-    {opts, _args} = OptionParser.parse!(args, strict: [root: :string])
+    {opts, _args} = OptionParser.parse!(args, strict: [root: :string, prumo: :boolean])
     root = Keyword.get(opts, :root, "docs")
 
     Mix.Task.run("compile")
 
+    pdfs = check_pdfs(root)
+    prumo = if Keyword.get(opts, :prumo, true), do: check_prumo(root), else: :ok
+
+    case Enum.reject([pdfs, prumo], &(&1 == :ok)) do
+      [] -> :ok
+      errors -> Mix.raise(Enum.map_join(errors, "; ", fn {:error, reason} -> reason end))
+    end
+  end
+
+  defp check_pdfs(root) do
     case PdfStamp.stale(root) do
       [] ->
         Mix.shell().info("#{root}/: resume PDFs up to date")
 
       stale ->
         for file <- stale, do: Mix.shell().error("#{file}: out of date, run `mix site.build`")
-        Mix.raise("#{length(stale)} stale PDF(s) in #{root}/")
+        {:error, "#{length(stale)} stale PDF(s) in #{root}/"}
     end
+  end
+
+  defp check_prumo(root) do
+    args = if File.exists?(@workflow), do: @workflow |> File.read!() |> Prumo.args(), else: []
+    Mix.shell().info("Prumo " <> Enum.join(args, " "))
+    Prumo.Cli.run(root, args)
   end
 end

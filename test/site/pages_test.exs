@@ -88,11 +88,21 @@ defmodule Site.PagesTest do
     end
 
     test "English footer link reads the heart as love" do
-      assert home(:en_us) =~ ~s(aria-label="Made with love by R3M Tech">Made with)
+      assert home(:en_us) =~
+               ~s(Made with <span class="heart" aria-hidden="true">&hearts;</span><span class="sr-only">love</span> by)
     end
 
     test "Portuguese footer link reads the heart as love" do
-      assert home(:pt_br) =~ ~s(aria-label="Feito com amor por R3M Tech">Feito com)
+      assert home(:pt_br) =~
+               ~s(Feito com <span class="heart" aria-hidden="true">&hearts;</span><span class="sr-only">amor</span> por)
+    end
+
+    test "footer link is named by its own text, with no aria-label" do
+      refute home(:en_us) =~ ~r{<a href="https://www.r3m.tech/"[^>]*aria-label}
+    end
+
+    test "footer writes Tech, shown in capitals by CSS, so it is read as a word" do
+      assert home(:en_us) =~ ~s(<span class="tech">Tech</span>)
     end
 
     test "English language switch links to the Portuguese page" do

@@ -382,12 +382,6 @@ msgstr ""
 msgid "resume.languages"
 msgstr ""
 
-#: lib/site/pages.ex:169
-#: lib/site/pages.ex:380
-#, elixir-autogen, elixir-format
-msgid "footer.label"
-msgstr ""
-
 #: lib/site/pages.ex:164
 #, elixir-autogen, elixir-format
 msgid "not_found.oops"
@@ -402,4 +396,10 @@ msgstr ""
 #: lib/site/pages.ex:165
 #, elixir-autogen, elixir-format
 msgid "not_found.title"
+msgstr ""
+
+#: lib/site/pages.ex:169
+#: lib/site/pages.ex:380
+#, elixir-autogen, elixir-format
+msgid "footer.love"
 msgstr ""

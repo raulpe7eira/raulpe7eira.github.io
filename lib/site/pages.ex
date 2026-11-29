@@ -166,7 +166,7 @@ defmodule Site.Pages do
       text: gettext("not_found.text"),
       made_with: gettext("footer.made_with"),
       by: gettext("footer.by"),
-      footer_label: gettext("footer.label")
+      love: gettext("footer.love")
     }
   end
 
@@ -376,8 +376,8 @@ defmodule Site.Pages do
       subtitle: gettext("header.subtitle"),
       made_with: gettext("footer.made_with"),
       by: gettext("footer.by"),
-      # read aloud instead of the visible text, where the heart is a symbol
-      footer_label: gettext("footer.label"),
+      # read aloud in place of the heart, which screen readers skip
+      love: gettext("footer.love"),
       privacy_path: Locale.path(lang, :privacy),
       privacy_btn_attrs: privacy_btn_attrs(lang, page),
       privacy_label: gettext("footer.privacy"),

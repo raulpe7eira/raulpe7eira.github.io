@@ -12,7 +12,7 @@ defmodule Mix.Tasks.Site.CheckTest do
 
   describe "run/1" do
     test "reports up-to-date PDFs", %{tmp_dir: root} do
-      Check.run(["--root", root])
+      Check.run(["--root", root, "--no-prumo"])
       assert_received {:mix_shell, :info, [_message]}
     end
 
@@ -20,7 +20,7 @@ defmodule Mix.Tasks.Site.CheckTest do
       pdf = Path.join(root, "downloads/raul-pereira-da-silva-resume-en-us.pdf")
       File.mkdir_p!(Path.dirname(pdf))
       File.write!(pdf, "%PDF-1.4 without a stamp")
-      catch_error(Check.run(["--root", root]))
+      catch_error(Check.run(["--root", root, "--no-prumo"]))
 
       assert_received {:mix_shell, :error,
                        [
@@ -33,7 +33,7 @@ defmodule Mix.Tasks.Site.CheckTest do
       File.mkdir_p!(Path.dirname(pdf))
       File.write!(pdf, "%PDF-1.4 without a stamp")
 
-      assert_raise Mix.Error, fn -> Check.run(["--root", root]) end
+      assert_raise Mix.Error, fn -> Check.run(["--root", root, "--no-prumo"]) end
     end
   end
 end

@@ -88,9 +88,10 @@ jobs:
         run: |
           mix site.build --no-pdf
           git diff --exit-code docs/
+      # Prumo runs as the Action below (annotations on the PR), so only the PDFs here
       - name: Resume PDFs match the sources
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: mix site.check
+        run: mix site.check --no-prumo
       # Checks docs/ against the static-site standard (https://github.com/r3m-tech/prumo):
       # references, unused files, SEO, JSON-LD, manifest, the CSP <meta>, HTML.
       - name: Prumo

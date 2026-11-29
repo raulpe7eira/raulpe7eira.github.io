@@ -99,7 +99,7 @@
 <%= @content %>
 
     <footer>
-      <p id="footer-<%= @lang_key %>"><a href="https://www.r3m.tech/" target="_blank" rel="noopener noreferrer" aria-label="<%= @footer_label %>"><%= @made_with %> <span class="heart">&hearts;</span> <%= @by %> <span class="r3m">R3M</span> <span class="tech">TECH</span></a></p>
+      <p id="footer-<%= @lang_key %>"><a href="https://www.r3m.tech/" target="_blank" rel="noopener noreferrer"><%= @made_with %> <span class="heart" aria-hidden="true">&hearts;</span><span class="sr-only"><%= @love %></span> <%= @by %> <span class="r3m">R3M</span> <span class="tech">Tech</span></a></p>
     </footer>
     <a <%= @privacy_btn_attrs %> aria-label="<%= @privacy_label %>" title="<%= @privacy_label %>"><svg viewBox="0 0 24 24"><use href="/assets/icons.svg#shield"/></svg></a>
   </main>
