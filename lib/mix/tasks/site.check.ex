@@ -59,6 +59,8 @@ defmodule Mix.Tasks.Site.Check do
     args = Prumo.args(workflow)
 
     Mix.shell().info("Prumo @#{ref} " <> Enum.join(args, " "))
-    Prumo.Cli.run(root, args, ref)
+
+    # tests swap the runner (network and Node) for a fake one
+    Application.get_env(:site, :prumo_cli, Prumo.Cli).run(root, args, ref)
   end
 end
