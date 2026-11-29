@@ -92,16 +92,61 @@ defmodule Site.Pages do
     {path, text}
   end
 
-  @doc "Renders `404.html`, which sends unknown addresses to the home page of their language."
+  @doc """
+  Renders `404.html`, which sends unknown addresses to the home page of their
+  language at once (`assets/js/404.js`). Its content, a "page not found" in
+  every language, shows only if the redirect doesn't happen.
+  """
   def not_found do
     [default | _others] = Locale.langs()
 
+    # home prefix => language, for every home but "/"
     homes =
-      Locale.langs()
-      |> Enum.map(&Locale.path(&1, :home))
-      |> Enum.reject(&(&1 == "/"))
+      for lang <- Locale.langs(),
+          (path = Locale.path(lang, :home)) != "/",
+          into: %{},
+          do: {path, Locale.get(lang).lang}
 
-    {"404.html", Templates.not_found(lang: Locale.get(default).lang, homes: JSON.encode!(homes))}
+    locales =
+      for lang <- Locale.langs(), do: Locale.with_locale(lang, fn -> not_found_text(lang) end)
+
+    html =
+      Templates.not_found(
+        lang: Locale.get(default).lang,
+        homes: JSON.encode!(homes),
+        title:
+          Locale.with_locale(default, fn -> gettext("not_found.title") end) <> " | raulpe7eira",
+        theme_script: @theme_script,
+        locales: locales
+      )
+
+    {"404.html", html}
+  end
+
+  defp not_found_text(lang) do
+    other = Locale.other(lang)
+
+    %{
+      lang: Locale.get(lang).lang,
+      lang_code: Locale.get(lang).code,
+      home_path: Locale.path(lang, :home),
+      page_btn_attrs: page_btn_attrs(lang, :not_found),
+      page_btn_label: gettext("toolbar.resume"),
+      # 404.js switches the language in place; without it, the other language's home
+      switch_href: Locale.path(other, :home),
+      switch_lang: Locale.get(other).lang,
+      switch_label: Locale.with_locale(other, fn -> gettext("toolbar.switch_language") end),
+      privacy_btn_attrs: privacy_btn_attrs(lang, :not_found),
+      privacy_label: gettext("footer.privacy"),
+      avatar_alt: gettext("header.avatar_alt"),
+      subtitle: gettext("header.subtitle"),
+      oops: gettext("not_found.oops"),
+      title: gettext("not_found.title"),
+      text: gettext("not_found.text"),
+      made_with: gettext("footer.made_with"),
+      by: gettext("footer.by"),
+      footer_label: gettext("footer.label")
+    }
   end
 
   @doc """
