@@ -137,7 +137,7 @@ done
 
 ## Conventions
 
-- No layout shift when the fonts swap in: the layout preloads every face the pages use (regular, italic, semibold), and `base.css` falls back to `'Inter Fallback'`, Arial scaled to Inter's metrics (`size-adjust` and overrides), so the text wraps the same before and after. A new face used on the pages gets a preload too
+- No layout shift when the fonts swap in: the layout preloads every face the pages use (regular, italic, semibold), and `base.css` falls back to a system font scaled to Inter's metrics (`size-adjust` and overrides, from `@capsizecss/metrics`), so the text wraps the same before and after: `'Inter Fallback'` (Arial, or Liberation Sans on Linux) or `'Inter Fallback Roboto'` (Android). A new face used on the pages gets a preload too
 
 - Elixir: descriptive variable names (no single letters like `t`), one `alias` per line (no `alias Site.{A, B}`), `mix format` + `mix credo` (strict) clean; tests for new code (coverage stays at or above 90%)
 - Tests: one `describe "function/arity"` per public function; one behavior per `test`, named after that behavior (e.g. "Portuguese home is under /pt/")
