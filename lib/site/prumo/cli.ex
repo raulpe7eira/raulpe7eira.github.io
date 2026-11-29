@@ -1,21 +1,23 @@
 defmodule Site.Prumo.Cli do
   @moduledoc """
-  Runs Prumo's CLI on a folder with Node. The CLI is downloaded from the
-  Action's `v1` tag on every run (the tag moves with each release, as in CI)
-  and kept in `_build/prumo/`, which is used when the download fails
-  (offline). Left out of coverage: it needs the network and Node.
-  """
+  Runs Prumo's CLI on a folder with Node, at the version CI pins (a commit
+  SHA, read from the workflow by `Site.Prumo.ref/1`): the code that runs on
+  the developer's machine only changes when a reviewed PR bumps the pin.
 
-  @url ~c"https://raw.githubusercontent.com/r3m-tech/prumo/v1/dist/cli.js"
+  A commit's CLI never changes, so it is downloaded once into
+  `_build/prumo/<sha>.mjs` and reused (offline too). A tag moves, so it is
+  downloaded on every run, falling back to the last copy when offline.
+  Left out of coverage: it needs the network and Node.
+  """
 
   @doc """
   Runs Prumo on `root` with `args`, printing every line but the passing
   checks. Returns `:ok`, or `{:error, reason}` when a check fails or Prumo
   can't run.
   """
-  def run(root, args) do
+  def run(root, args, ref) do
     with {:ok, node} <- find_node(),
-         {:ok, cli} <- cli() do
+         {:ok, cli} <- cli(ref) do
       {output, status} = System.cmd(node, [cli, root | args], stderr_to_stdout: true)
 
       output
@@ -35,10 +37,16 @@ defmodule Site.Prumo.Cli do
   end
 
   # saved as .mjs: the CLI is an ES module
-  defp cli do
-    path = Path.expand(Path.join([Mix.Project.build_path(), "..", "prumo", "prumo.mjs"]))
+  defp cli(ref) do
+    path = Path.expand(Path.join([Mix.Project.build_path(), "..", "prumo", ref <> ".mjs"]))
 
-    case download() do
+    if commit?(ref) and File.exists?(path), do: {:ok, path}, else: fetch(ref, path)
+  end
+
+  defp commit?(ref), do: ref =~ ~r/^[0-9a-f]{40}$/
+
+  defp fetch(ref, path) do
+    case download(ref) do
       {:ok, body} ->
         File.mkdir_p!(Path.dirname(path))
         File.write!(path, body)
@@ -54,8 +62,9 @@ defmodule Site.Prumo.Cli do
     end
   end
 
-  defp download do
+  defp download(ref) do
     {:ok, _apps} = Application.ensure_all_started([:inets, :ssl])
+    url = ~c"https://raw.githubusercontent.com/r3m-tech/prumo/#{ref}/dist/cli.js"
 
     ssl = [
       verify: :verify_peer,
@@ -63,7 +72,7 @@ defmodule Site.Prumo.Cli do
       customize_hostname_check: [match_fun: :public_key.pkix_verify_hostname_match_fun(:https)]
     ]
 
-    case :httpc.request(:get, {@url, []}, [ssl: ssl, timeout: 15_000], body_format: :binary) do
+    case :httpc.request(:get, {url, []}, [ssl: ssl, timeout: 15_000], body_format: :binary) do
       {:ok, {{_version, 200, _reason}, _headers, body}} -> {:ok, body}
       {:ok, {{_version, status, _reason}, _headers, _body}} -> {:error, "HTTP #{status}"}
       {:error, reason} -> {:error, inspect(reason)}

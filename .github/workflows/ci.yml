@@ -94,9 +94,11 @@ jobs:
         run: mix site.check --no-prumo
       # Checks docs/ against the static-site standard (https://github.com/r3m-tech/prumo):
       # references, unused files, SEO, JSON-LD, manifest, the CSP <meta>, HTML.
+      # Pinned to a commit (Dependabot bumps it): `mix site.check` runs this same
+      # version on the developer's machine, so a moved tag must not change it.
       - name: Prumo
         if: ${{ !cancelled() }}
-        uses: r3m-tech/prumo@v1
+        uses: r3m-tech/prumo@bb7064743cce8b168ca2e493edfdf73c3bba8dd5 # v1.1.2
         with:
           host: github-pages
           # embedded by the resume PDF only

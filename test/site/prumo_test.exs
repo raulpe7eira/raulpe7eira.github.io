@@ -25,6 +25,27 @@ defmodule Site.PrumoTest do
             host: cloudflare-pages
   """
 
+  describe "ref/1" do
+    test "reads the version the step is pinned to" do
+      assert Prumo.ref(@workflow) == "v1"
+    end
+
+    test "reads a commit SHA, without its version comment" do
+      workflow =
+        "      - uses: r3m-tech/prumo@bb7064743cce8b168ca2e493edfdf73c3bba8dd5 # v1.1.2\n"
+
+      assert Prumo.ref(workflow) == "bb7064743cce8b168ca2e493edfdf73c3bba8dd5"
+    end
+
+    test "is nil when the workflow doesn't run Prumo" do
+      assert Prumo.ref("      - uses: actions/checkout@v7\n") == nil
+    end
+
+    test "this repo's workflow pins Prumo to a commit" do
+      assert ".github/workflows/ci.yml" |> File.read!() |> Prumo.ref() =~ ~r/^[0-9a-f]{40}$/
+    end
+  end
+
   describe "args/1" do
     test "passes the step's options as flags" do
       assert ["--creator", "https://www.r3m.tech/#org", "--host", "github-pages" | _rest] =

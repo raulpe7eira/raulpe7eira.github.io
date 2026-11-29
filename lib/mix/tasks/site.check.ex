@@ -7,9 +7,10 @@ defmodule Mix.Tasks.Site.Check do
       changing `data/`, the resume templates, the Gettext text or the fonts,
       run `mix site.build` with the PDFs
     * everything Prumo (`r3m-tech/prumo`) checks: broken references, unused
-      files, SEO, JSON-LD, manifest, the CSP, HTML. It runs with the options
-      of the Prumo step in `.github/workflows/ci.yml` (see `Site.Prumo`), so
-      `mix precommit` finds what CI would. Needs Node (`mise.toml`)
+      files, SEO, JSON-LD, manifest, the CSP, HTML. It runs the version and
+      the options of the Prumo step in `.github/workflows/ci.yml` (see
+      `Site.Prumo`), so `mix precommit` finds what CI would. Needs Node
+      (`mise.toml`)
 
       mix site.check
 
@@ -53,8 +54,11 @@ defmodule Mix.Tasks.Site.Check do
   end
 
   defp check_prumo(root) do
-    args = if File.exists?(@workflow), do: @workflow |> File.read!() |> Prumo.args(), else: []
-    Mix.shell().info("Prumo " <> Enum.join(args, " "))
-    Prumo.Cli.run(root, args)
+    workflow = if File.exists?(@workflow), do: File.read!(@workflow), else: ""
+    ref = Prumo.ref(workflow) || "v1"
+    args = Prumo.args(workflow)
+
+    Mix.shell().info("Prumo @#{ref} " <> Enum.join(args, " "))
+    Prumo.Cli.run(root, args, ref)
   end
 end

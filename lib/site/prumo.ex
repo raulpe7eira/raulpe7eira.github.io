@@ -3,11 +3,23 @@ defmodule Site.Prumo do
   Prumo (`r3m-tech/prumo`) checks `docs/` against the static-site standard:
   references, unused files, SEO, JSON-LD, manifest, the CSP, HTML. CI runs
   it as a GitHub Action; `mix site.check` runs its CLI locally
-  (`Site.Prumo.Cli`) with the same options, read from the Action's `with:`
-  in `.github/workflows/ci.yml` (`args/1`), so local and CI never disagree.
+  (`Site.Prumo.Cli`) with the same version (`ref/1`, the commit the Action
+  is pinned to) and the same options (`args/1`, the Action's `with:`), both
+  read from `.github/workflows/ci.yml`, so local and CI never disagree.
   """
 
   @options %{"host" => "--host", "site" => "--site", "creator" => "--creator"}
+
+  @doc """
+  The version of the `r3m-tech/prumo` step in `workflow` (what follows the
+  `@`: a commit SHA, or a tag); `nil` when there is no such step.
+  """
+  def ref(workflow) do
+    case Regex.run(~r{^\s*(?:-\s+)?uses:\s*["']?r3m-tech/prumo@([^\s"'#]+)}m, workflow) do
+      [_line, ref] -> ref
+      nil -> nil
+    end
+  end
 
   @doc """
   The CLI arguments for the `with:` of the `r3m-tech/prumo` step in
