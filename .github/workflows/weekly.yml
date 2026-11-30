@@ -45,7 +45,9 @@ jobs:
           git diff --exit-code docs/
 
   # Links to other sites (lychee): Prumo checks the ones inside the site, offline.
-  # Hosts that turn automated requests away are excluded in lychee.toml.
+  # 429 counts as live (Instagram answers it to the runners' datacenter addresses; a
+  # broken link answers 404 or 410). Hosts that turn automated requests away are
+  # excluded in lychee.toml.
   external-links:
     runs-on: ubuntu-24.04
     steps:
@@ -60,5 +62,6 @@ jobs:
             --root-dir ${{ github.workspace }}/docs
             --scheme https --scheme http
             --max-retries 3
+            --accept '100..=103,200..=299,429'
             './docs/**/*.html'
           fail: true
