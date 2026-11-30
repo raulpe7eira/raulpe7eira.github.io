@@ -1,0 +1,9 @@
+[
+  "/<!--[\\s\\S]*?-->/g",
+  "/\"[@\\w-]+\"\\s*:/g",
+  "/\"@type\"\\s*:\\s*\"[^\"]*\"/g",
+  "/\\b(?:name|property|http-equiv|src|srcset|href|class|id|rel|type|sizes|as|media|crossorigin|data-[\\w-]+|aria-controls|for|lang|hreflang|itemprop|loading|decoding|fetchpriority|target|referrerpolicy|integrity|viewbox|xmlns|fill|stroke|d)=\"[^\"]*\"/gi",
+  "/\\b[\\w-]+(?:\\.[\\w-]+)*\\.(?:com|br|net|org|io|tech|dev|app)(?:\\.br)?\\b/g",
+  "/https?:\\/\\/[^\\s\"'<>]+/g",
+  "/(?<![\\w.])@[\\w.]+/g"
+]

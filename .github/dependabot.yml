@@ -19,3 +19,13 @@ updates:
       default-days: 7
     commit-message:
       prefix: ci(deps)
+
+  # cspell and its dictionaries for the spelling action (.github/actions/spelling)
+  - package-ecosystem: npm
+    directory: /.github/actions/spelling
+    schedule:
+      interval: daily
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ci(deps)
