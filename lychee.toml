@@ -1,0 +1,14 @@
+# lychee (the weekly external links check, .github/workflows/weekly.yml): sites that work in a
+# browser but turn automated requests away. Each was checked by hand when added.
+exclude = [
+  # LinkedIn answers 999 to automated requests
+  '^https?://([a-z]+\.)?linkedin\.com/',
+  # Google Maps answers 403
+  '^https://www\.google\.com/maps/',
+  # redirects to itself in a loop unless the client looks like a browser
+  '^https://www\.caixa\.gov\.br/',
+  # answers 403 to automated requests
+  '^https://www\.c6bank\.com\.br/',
+  # its TLS cipher (ECDHE-RSA-AES256-SHA384) isn't one lychee's TLS library accepts
+  '^https://www\.puc-rio\.br/',
+]
