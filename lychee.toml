@@ -11,4 +11,6 @@ exclude = [
   '^https://www\.c6bank\.com\.br/',
   # its TLS cipher (ECDHE-RSA-AES256-SHA384) isn't one lychee's TLS library accepts
   '^https://www\.puc-rio\.br/',
+  # answers 406 to GitHub's runners (works from a browser)
+  '^https://(www\.)?last\.fm/',
 ]
