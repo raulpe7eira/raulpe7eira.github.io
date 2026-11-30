@@ -71,7 +71,7 @@ mix site.images screenshots                              # home page screenshots
 | `docs/assets/` | CSS, JS, fonts and images |
 | `docs/downloads/` | resume PDFs (generated) |
 
-CI (GitHub Actions) runs the same checks, posts coverage to Codecov (minimum 90%, enforced by ExCoveralls; on PRs, total coverage may not drop more than 1% and changed lines need 70%) and fails if `mix site.build --no-pdf` changes anything in `docs/`, `mix site.check` finds a stale PDF or [Prumo](https://github.com/r3m-tech/prumo) finds a problem in `docs/` (broken references, unused files, SEO, HTML, the CSP). Every Monday it also re-runs what can break with no commit: the Hex security audit, the `docs/` freshness check (`security.txt` expiry) and the links to other sites (lychee; hosts that turn robots away are listed in `lychee.toml`). Dependabot keeps Mix deps and GitHub Actions up to date.
+CI (GitHub Actions) runs the same checks, posts coverage to Codecov (minimum 90%, enforced by ExCoveralls; on PRs, total coverage may not drop more than 1% and changed lines need 70%) and fails if `mix site.build --no-pdf` changes anything in `docs/`, `mix site.check` finds a stale PDF or [Prumo](https://github.com/r3m-tech/prumo) finds a problem in `docs/` (broken references, unused files, SEO, HTML, the CSP). It also checks the spelling of the pages (cspell, English and Portuguese; the site's own words are in `cspell.json`). Every Monday it also re-runs what can break with no commit: the Hex security audit, the `docs/` freshness check (`security.txt` expiry) and the links to other sites (lychee; hosts that turn robots away are listed in `lychee.toml`). Dependabot keeps Mix deps and GitHub Actions up to date.
 
 ## Previous version
 

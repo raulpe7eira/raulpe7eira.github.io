@@ -1,0 +1,9 @@
+{
+  "name": "raulpe7eira-spelling",
+  "private": true,
+  "description": "cspell and its dictionaries for the spelling job of ci.yml (installed with npm ci from the lockfile). Same as rlz-hub/ci's spelling action.",
+  "dependencies": {
+    "@cspell/dict-pt-br": "2.4.4",
+    "cspell": "10.5.2"
+  }
+}
