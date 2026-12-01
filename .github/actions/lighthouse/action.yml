@@ -1,0 +1,77 @@
+name: Lighthouse
+description: >-
+  Runs Lighthouse (mobile profile) on a static site's pages, served locally from the published
+  folder, and fails when accessibility, best practices or SEO drop below 100; performance below 90
+  only warns (the runners' speed varies). Reports go to the job summary and to
+  $RUNNER_TEMP/lighthouse. A copy of rlz-hub/ci's lighthouse action (private to that organization);
+  keep the two in step.
+inputs:
+  path:
+    description: Folder published as the site.
+    default: docs
+  pages:
+    description: Pages to audit, one URL path per line or space-separated (e.g. "/ /pt/ /resume/").
+    default: /
+runs:
+  using: composite
+  steps:
+    # Lighthouse from this action's lockfile (exact versions and integrity hashes, kept current by
+    # Dependabot), without install scripts: it drives the runner's own Chrome.
+    - name: Install Lighthouse
+      shell: bash
+      run: npm ci --prefix "$GITHUB_ACTION_PATH" --ignore-scripts --no-audit --no-fund
+
+    - name: Lighthouse
+      shell: bash
+      env:
+        SITE_PATH: ${{ inputs.path }}
+        PAGES: ${{ inputs.pages }}
+      run: |
+        out="$RUNNER_TEMP/lighthouse"
+        mkdir -p "$out"
+        python3 -m http.server 8080 --bind 127.0.0.1 --directory "$SITE_PATH" > /dev/null 2>&1 &
+        server=$!
+        trap 'kill "$server"' EXIT
+        for _ in $(seq 1 20); do curl -sf -o /dev/null http://127.0.0.1:8080/ && break; sleep 0.5; done
+
+        {
+          echo "## Lighthouse (mobile)"
+          echo
+          echo "| Page | Performance | Accessibility | Best practices | SEO |"
+          echo "| --- | --- | --- | --- | --- |"
+        } >> "$GITHUB_STEP_SUMMARY"
+
+        failed=0
+        for page in $PAGES; do
+          if ! [[ "$page" =~ ^/[A-Za-z0-9/_.-]*$ ]]; then
+            echo "::error title=lighthouse::not a URL path: $page"
+            failed=1
+            continue
+          fi
+          name=$(printf '%s' "$page" | tr '/' '_')
+          # A page that doesn't load (a 404, a typo in pages) gives no scores: say so and go on.
+          if ! "$GITHUB_ACTION_PATH/node_modules/.bin/lighthouse" "http://127.0.0.1:8080$page" \
+            --quiet --chrome-flags="--headless=new --no-sandbox" \
+            --only-categories=performance,accessibility,best-practices,seo \
+            --output=json --output=html --output-path="$out/page$name" \
+            || ! scores=$(jq -er '[.categories["performance","accessibility","best-practices","seo"].score
+                | if . == null then error("no score") else . * 100 | round end] | @tsv' \
+              "$out/page$name.report.json" 2> /dev/null); then
+            echo "::error title=lighthouse::$page: Lighthouse couldn't load the page (does it exist under $SITE_PATH/?)"
+            echo "| \`$page\` | couldn't load | | | |" >> "$GITHUB_STEP_SUMMARY"
+            failed=1
+            continue
+          fi
+          read -r perf a11y practices seo <<< "$scores"
+          echo "| \`$page\` | $perf | $a11y | $practices | $seo |" >> "$GITHUB_STEP_SUMMARY"
+          for pair in "accessibility:$a11y" "best practices:$practices" "SEO:$seo"; do
+            if [ "${pair##*:}" -lt 100 ]; then
+              echo "::error title=lighthouse::$page: ${pair%%:*} ${pair##*:} (needs 100)"
+              failed=1
+            fi
+          done
+          if [ "$perf" -lt 90 ]; then
+            echo "::warning title=lighthouse::$page: performance $perf (aim 90; the runners' speed varies)"
+          fi
+        done
+        exit "$failed"

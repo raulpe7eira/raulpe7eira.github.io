@@ -29,3 +29,13 @@ updates:
       default-days: 7
     commit-message:
       prefix: ci(deps)
+
+  # Lighthouse for the lighthouse action (.github/actions/lighthouse)
+  - package-ecosystem: npm
+    directory: /.github/actions/lighthouse
+    schedule:
+      interval: daily
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ci(deps)
