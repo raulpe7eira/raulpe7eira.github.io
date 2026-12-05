@@ -139,6 +139,8 @@ done
 
 - No layout shift when the fonts swap in: the layout preloads every face the pages use (regular, italic, semibold), and `base.css` falls back to a system font scaled to Inter's metrics (`size-adjust` and overrides, from `@capsizecss/metrics`), so the text wraps the same before and after: `'Inter Fallback'` (Arial, or Liberation Sans on Linux) or `'Inter Fallback Roboto'` (Android). A new face used on the pages gets a preload too
 
+- Page titles are `Subject | Raul Pereira (raulpe7eira)` on every page, the home included (`Software Engineer | …`) and the 404 (`Page not found | …`), as on the other sites (static-site standard); the resume PDFs carry the resume page's title (their `/Title`, shown when the PDF opens in a browser tab). Built in one place (`page_title/1` in `Site.Pages`); `og:title`/`twitter:title` are the same text. The image alt describes the card: `Raul Pereira (raulpe7eira) – <job title>`
+
 - Elixir: descriptive variable names (no single letters like `t`), one `alias` per line (no `alias Site.{A, B}`), `mix format` + `mix credo` (strict) clean; tests for new code (coverage stays at or above 90%)
 - Tests: one `describe "function/arity"` per public function; one behavior per `test`, named after that behavior (e.g. "Portuguese home is under /pt/")
 - No inline `style="…"` attributes, `<style>` blocks or `onclick` handlers, `404.html` included: CSS in `docs/assets/css/`, JS in `docs/assets/js/` (loaded with `defer`); the only inline script is the head theme snippet, allowed by its hash in the CSP. A new external origin (script, image, API) must be added to the CSP in `Site.Pages.csp/1` before it is used, or the browser blocks it

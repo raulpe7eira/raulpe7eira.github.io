@@ -11,6 +11,11 @@ defmodule Site.Pages do
 
   @sitemap_pages [:home, :resume, :privacy]
 
+  # Titles are "Subject | Brand" on every page, as on the other sites (static-site
+  # standard), so tabs and search results lead with what differs.
+  @site_name "Raul Pereira (raulpe7eira)"
+  @title_separator " | "
+
   # The only inline script: applies the saved theme before the first paint.
   # The CSP in `_headers` allows it by its hash (`headers/0`).
   @theme_script ~s|try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}|
@@ -134,8 +139,7 @@ defmodule Site.Pages do
       Templates.not_found(
         lang: Locale.get(default).lang,
         homes: JSON.encode!(homes),
-        title:
-          Locale.with_locale(default, fn -> gettext("not_found.title") end) <> " | raulpe7eira",
+        title: page_title(Locale.with_locale(default, fn -> gettext("not_found.title") end)),
         theme_script: @theme_script,
         csp_meta: csp_meta(opts),
         locales: locales
@@ -243,7 +247,8 @@ defmodule Site.Pages do
       html =
         Templates.resume_pdf(
           lang: Locale.get(lang).lang,
-          title: view.name <> " - " <> gettext("resume.title"),
+          # the same title as the resume page, shown when the PDF opens in a browser tab
+          title: page_title(gettext("resume.title")),
           job_title: gettext("profile.job_title"),
           fonts_dir: fonts_dir,
           view: view
@@ -276,7 +281,7 @@ defmodule Site.Pages do
 
     assigns =
       Map.merge(base(lang, :home, opts), %{
-        title: "Raul Pereira (raulpe7eira) - " <> job_title,
+        title: page_title(job_title),
         description: description,
         og_type: "website",
         extra_head: "",
@@ -288,7 +293,7 @@ defmodule Site.Pages do
   end
 
   defp render_resume(lang, resume, opts) do
-    title = "Raul Pereira (raulpe7eira) - " <> gettext("resume.title")
+    title = page_title(gettext("resume.title"))
     description = gettext("resume.description")
 
     jsonld =
@@ -336,7 +341,7 @@ defmodule Site.Pages do
 
     assigns =
       Map.merge(base(lang, :privacy, opts), %{
-        title: "Raul Pereira (raulpe7eira) - " <> gettext("privacy.title"),
+        title: page_title(gettext("privacy.title")),
         description: gettext("privacy.description"),
         og_type: "website",
         extra_head: "",
@@ -346,6 +351,8 @@ defmodule Site.Pages do
 
     {output_file(lang, :privacy), Templates.layout(assigns)}
   end
+
+  defp page_title(subject), do: subject <> @title_separator <> @site_name
 
   defp base(lang, page, opts) do
     locale = Locale.get(lang)
