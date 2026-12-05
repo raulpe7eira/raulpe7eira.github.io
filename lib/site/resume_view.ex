@@ -9,6 +9,7 @@ defmodule Site.ResumeView do
 
   alias Site.Labels
   alias Site.Resume
+  alias Site.Resume.Language
 
   # In the PDF, companies whose last role ended up to this year are condensed
   # under "Earlier experience" to keep it at two pages.
@@ -196,8 +197,14 @@ defmodule Site.ResumeView do
 
   defp skill(skill), do: %{label: Labels.skill(skill.type), items: skill.items}
 
-  defp language(language, lang),
-    do: "#{translate(language.name, lang)} (#{Labels.proficiency(language.proficiency)})"
+  defp language(language, lang) do
+    %{
+      name: translate(language.name, lang),
+      proficiency: Labels.proficiency(language.proficiency),
+      level: Language.level(language.proficiency),
+      steps: for(step <- 1..Language.levels(), do: step <= Language.level(language.proficiency))
+    }
+  end
 
   # Hidden ones stay in the data (it mirrors LinkedIn) but not on the page.
   defp recommendations(recommendations) do

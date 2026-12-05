@@ -21,6 +21,12 @@ defmodule Site.Resume.Language do
     field :proficiency, Ecto.Enum, values: @proficiencies
   end
 
+  @doc "Step of a proficiency on LinkedIn's scale, from 1 (elementary) to 5 (native)."
+  def level(proficiency), do: Enum.find_index(@proficiencies, &(&1 == proficiency)) + 1
+
+  @doc "Number of steps on the proficiency scale."
+  def levels, do: length(@proficiencies)
+
   @doc false
   def changeset(language, attrs) do
     language

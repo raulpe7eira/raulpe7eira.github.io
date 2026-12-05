@@ -8,6 +8,22 @@ defmodule Site.Resume.LanguageTest do
     "proficiency" => "elementary"
   }
 
+  describe "level/1" do
+    test "counts LinkedIn's scale from elementary" do
+      assert Language.level(:elementary) == 1
+    end
+
+    test "puts native at the top of the scale" do
+      assert Language.level(:native_or_bilingual) == Language.levels()
+    end
+  end
+
+  describe "levels/0" do
+    test "has LinkedIn's five steps" do
+      assert Language.levels() == 5
+    end
+  end
+
   describe "changeset/2" do
     test "accepts a LinkedIn proficiency level" do
       assert changeset(@valid).valid?

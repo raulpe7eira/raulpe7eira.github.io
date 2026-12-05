@@ -173,9 +173,11 @@
   <% end %>
 
   <h2 id="languages"><%= gettext("resume.languages") %></h2>
-  <div class="chips lg">
+  <div class="lgs">
     <%= for language <- @view.languages do %>
-      <span><%= escape(language) %></span>
+      <b><%= escape(language.name) %></b>
+      <span class="seg" aria-hidden="true"><%= for filled <- language.steps do %><i<%= if filled, do: ~s( class="on") %>></i><% end %></span>
+      <span class="lv"><%= escape(language.proficiency) %></span>
     <% end %>
   </div>
 </section>
