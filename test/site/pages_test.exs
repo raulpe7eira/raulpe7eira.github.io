@@ -38,11 +38,11 @@ defmodule Site.PagesTest do
     end
 
     test "has the English title" do
-      assert home(:en_us) =~ "<title>Raul Pereira (raulpe7eira) - Software Engineer</title>"
+      assert home(:en_us) =~ "<title>Software Engineer | Raul Pereira (raulpe7eira)</title>"
     end
 
     test "has the Portuguese title" do
-      assert home(:pt_br) =~ "<title>Raul Pereira (raulpe7eira) - Engenheiro de Software</title>"
+      assert home(:pt_br) =~ "<title>Engenheiro de Software | Raul Pereira (raulpe7eira)</title>"
     end
 
     test "has the English description" do
@@ -200,11 +200,11 @@ defmodule Site.PagesTest do
     end
 
     test "has the English title" do
-      assert privacy(:en_us) =~ "<title>Raul Pereira (raulpe7eira) - Privacy</title>"
+      assert privacy(:en_us) =~ "<title>Privacy | Raul Pereira (raulpe7eira)</title>"
     end
 
     test "has the Portuguese title" do
-      assert privacy(:pt_br) =~ "<title>Raul Pereira (raulpe7eira) - Privacidade</title>"
+      assert privacy(:pt_br) =~ "<title>Privacidade | Raul Pereira (raulpe7eira)</title>"
     end
 
     test "English canonical points to itself" do
@@ -274,11 +274,11 @@ defmodule Site.PagesTest do
     end
 
     test "has the English title", %{resume: resume} do
-      assert resume(:en_us, resume) =~ "<title>Raul Pereira (raulpe7eira) - Resume</title>"
+      assert resume(:en_us, resume) =~ "<title>Resume | Raul Pereira (raulpe7eira)</title>"
     end
 
     test "has the Portuguese title", %{resume: resume} do
-      assert resume(:pt_br, resume) =~ "<title>Raul Pereira (raulpe7eira) - Currículo</title>"
+      assert resume(:pt_br, resume) =~ "<title>Currículo | Raul Pereira (raulpe7eira)</title>"
     end
 
     test "lists the recommendations under an anchor", %{resume: resume} do
@@ -488,11 +488,11 @@ defmodule Site.PagesTest do
     end
 
     test "sets the English document title", %{resume: resume} do
-      assert pdf(:en_us, resume) =~ "<title>Raul Pereira da Silva - Resume</title>"
+      assert pdf(:en_us, resume) =~ "<title>Resume | Raul Pereira (raulpe7eira)</title>"
     end
 
     test "sets the Portuguese document title", %{resume: resume} do
-      assert pdf(:pt_br, resume) =~ "<title>Raul Pereira da Silva - Currículo</title>"
+      assert pdf(:pt_br, resume) =~ "<title>Currículo | Raul Pereira (raulpe7eira)</title>"
     end
 
     test "loads the fonts from fonts_dir", %{resume: resume} do
@@ -654,6 +654,10 @@ defmodule Site.PagesTest do
 
     test "writes to 404.html" do
       assert {"404.html", _html} = Pages.not_found()
+    end
+
+    test "leads the title with the page, then the site name" do
+      assert not_found() =~ "<title>Page not found | Raul Pereira (raulpe7eira)</title>"
     end
 
     test "maps the Portuguese home to its language" do
