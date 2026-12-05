@@ -212,10 +212,14 @@ main {
   flex: 1;
 }
 
-h1 {
+/* The site name in the header: the home's <h1>; on the other pages a <p>,
+   since each has an <h1> of its own (the resume's name, the privacy title) */
+.site-name {
   font-size: 2.6rem;
+  font-weight: 700;
   color: var(--pink);
   margin: 0;
+  text-align: inherit;
 }
 
 .subtitle {
@@ -283,7 +287,7 @@ footer a:hover .heart { animation: heartbeat 0.9s ease-in-out; }
 @media (prefers-reduced-motion: reduce) { footer a:hover .heart { animation: none; } }
 
 /* Privacy page */
-.privacy h2 {
+.privacy h1 {
   color: var(--purple);
   font-size: 1.4rem;
   margin-bottom: 1rem;
@@ -520,7 +524,7 @@ nav a:hover svg {
   }
 
 
-  h1 {
+  .site-name {
     font-size: 2rem;
   }
 
@@ -548,7 +552,7 @@ nav a:hover svg {
   }
 
 
-  h1 {
+  .site-name {
     font-size: 1.7rem;
   }
 

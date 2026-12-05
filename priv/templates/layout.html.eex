@@ -90,7 +90,7 @@
       <a class="profile-link" href="<%= @home_path %>" title="raulpe7eira.tech">
       <span class="avatar-wrap"><img class="avatar" src="/assets/images/avatar.jpg" alt="<%= @avatar_alt %>" width="120" height="120" /></span>
       <div class="title-container">
-        <h1>raulpe7eira</h1>
+        <%= @site_name_html %>
         <p class="subtitle" id="subtitle-<%= @lang_key %>"><%= @subtitle %></p>
       </div>
       </a>

@@ -109,7 +109,7 @@ Styles, scripts and images are source files edited directly in `docs/assets/`, s
 - **Privacy**: `/privacy/` and `/pt/privacy/`, linked from the shield in the bottom-left corner of the content box (a triangle at the end of `main`, `#shield` in the sprite), a toggle like the resume switch: on the privacy page it is on and links back home, elsewhere it links to the privacy page; `nav.js` turns the other toggle off before navigating. Also linked from the banner; listed in `sitemap.xml`
 - **Social icons**: GitHub, LinkedIn, X, Bluesky, Instagram, Facebook, Strava, IMDb, Last.fm, Email — using inline SVG from Simple Icons
 - **Responsive**: 3 breakpoints (480px, 768px, 1200px)
-- **Accessibility**: Semantic HTML, ARIA labels, keyboard navigable. Accessible names contain the visible text (WCAG 2.5.3, for voice control): the footer link has no `aria-label`; its heart is `aria-hidden` and a `.sr-only` word (`footer.love`: love/amor) is read in its place, so it reads "Made with love by R3M Tech"; "Tech" is written as a word and shown in capitals by CSS
+- **Accessibility**: Semantic HTML, ARIA labels, keyboard navigable. One `<h1>` per page, the page's own subject: the home's is the site name in the header (`<h1 class="site-name">`); on the other pages the header name is a `<p class="site-name">` styled the same, and the `<h1>` is the resume's name, the privacy title or the 404 message. Accessible names contain the visible text (WCAG 2.5.3, for voice control): the footer link has no `aria-label`; its heart is `aria-hidden` and a `.sr-only` word (`footer.love`: love/amor) is read in its place, so it reads "Made with love by R3M Tech"; "Tech" is written as a word and shown in capitals by CSS
 
 ## Decisions
 

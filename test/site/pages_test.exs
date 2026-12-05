@@ -70,6 +70,10 @@ defmodule Site.PagesTest do
       assert home(:en_us) =~ ~s(hreflang="pt-BR" href="https://www.raulpe7eira.tech/pt/")
     end
 
+    test "makes the site name in the header its h1" do
+      assert home(:en_us) =~ ~s(<h1 class="site-name">raulpe7eira</h1>)
+    end
+
     test "hreflang x-default points to the English page" do
       assert home(:pt_br) =~ ~s(hreflang="x-default" href="https://www.raulpe7eira.tech/")
     end
@@ -209,6 +213,14 @@ defmodule Site.PagesTest do
       assert {"pt/privacy/index.html", _html} = Pages.privacy(:pt_br)
     end
 
+    test "leads with its own h1, the page title" do
+      assert privacy(:pt_br) =~ "<h1>Privacidade</h1>"
+    end
+
+    test "keeps the site name in the header out of the headings" do
+      assert privacy(:en_us) =~ ~s(<p class="site-name">raulpe7eira</p>)
+    end
+
     test "shares the home's social card in its language" do
       assert privacy(:pt_br) =~
                ~s(<meta property="og:image" content="https://www.raulpe7eira.tech/assets/images/og-image-pt-br.jpg" />)
@@ -299,6 +311,13 @@ defmodule Site.PagesTest do
 
     test "has the Portuguese title", %{resume: resume} do
       assert resume(:pt_br, resume) =~ "<title>Currículo | Raul Pereira (raulpe7eira)</title>"
+    end
+
+    test "has the name as its only h1", %{resume: resume} do
+      html = resume(:en_us, resume)
+
+      assert html =~ "<h1>Raul Pereira da Silva</h1>"
+      assert length(Regex.scan(~r/<h1[ >]/, html)) == 1
     end
 
     test "has its own social card", %{resume: resume} do

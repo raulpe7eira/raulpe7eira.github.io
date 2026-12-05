@@ -6,9 +6,9 @@ msgstr ""
 #: lib/site/pages.ex:291
 #: lib/site/pages.ex:333
 #: lib/site/pages.ex:341
-#: lib/site/pages.ex:388
-#: lib/site/pages.ex:400
-#: lib/site/pages.ex:437
+#: lib/site/pages.ex:394
+#: lib/site/pages.ex:406
+#: lib/site/pages.ex:443
 #, elixir-autogen
 msgid "profile.job_title"
 msgstr ""
@@ -19,44 +19,44 @@ msgid "home.description"
 msgstr ""
 
 #: lib/site/pages.ex:187
-#: lib/site/pages.ex:448
+#: lib/site/pages.ex:454
 #, elixir-autogen
 msgid "toolbar.resume"
 msgstr ""
 
 #: lib/site/pages.ex:191
-#: lib/site/pages.ex:452
+#: lib/site/pages.ex:458
 #, elixir-autogen
 msgid "toolbar.switch_language"
 msgstr ""
 
 #: lib/site/pages.ex:194
-#: lib/site/pages.ex:454
+#: lib/site/pages.ex:460
 #, elixir-autogen
 msgid "header.avatar_alt"
 msgstr ""
 
 #: lib/site/pages.ex:195
-#: lib/site/pages.ex:455
+#: lib/site/pages.ex:462
 #, elixir-autogen
 msgid "header.subtitle"
 msgstr ""
 
 #: lib/site/pages.ex:199
-#: lib/site/pages.ex:456
+#: lib/site/pages.ex:463
 #, elixir-autogen
 msgid "footer.made_with"
 msgstr ""
 
 #: lib/site/pages.ex:200
-#: lib/site/pages.ex:457
+#: lib/site/pages.ex:464
 #, elixir-autogen
 msgid "footer.by"
 msgstr ""
 
 #: lib/site/pages.ex:279
 #: lib/site/pages.ex:324
-#: lib/site/pages.ex:399
+#: lib/site/pages.ex:405
 #, elixir-autogen
 msgid "resume.title"
 msgstr ""
@@ -305,22 +305,22 @@ msgid "privacy.description"
 msgstr ""
 
 #: lib/site/pages.ex:193
-#: lib/site/pages.ex:462
+#: lib/site/pages.ex:469
 #, elixir-autogen
 msgid "footer.privacy"
 msgstr ""
 
-#: lib/site/pages.ex:463
+#: lib/site/pages.ex:470
 #, elixir-autogen
 msgid "consent.text"
 msgstr ""
 
-#: lib/site/pages.ex:464
+#: lib/site/pages.ex:471
 #, elixir-autogen
 msgid "consent.accept"
 msgstr ""
 
-#: lib/site/pages.ex:465
+#: lib/site/pages.ex:472
 #, elixir-autogen
 msgid "consent.decline"
 msgstr ""
@@ -402,7 +402,7 @@ msgid "not_found.title"
 msgstr ""
 
 #: lib/site/pages.ex:201
-#: lib/site/pages.ex:459
+#: lib/site/pages.ex:466
 #, elixir-autogen, elixir-format
 msgid "footer.love"
 msgstr ""

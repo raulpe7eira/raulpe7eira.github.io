@@ -382,6 +382,12 @@ defmodule Site.Pages do
 
   defp page_title(subject), do: subject <> @title_separator <> @site_name
 
+  # The site name in the header is the home's <h1>; the other pages have an
+  # <h1> of their own (the resume's name, the privacy title), so it is a <p>
+  # there, styled the same (.site-name)
+  defp site_name_html(:home), do: ~s(<h1 class="site-name">raulpe7eira</h1>)
+  defp site_name_html(_page), do: ~s(<p class="site-name">raulpe7eira</p>)
+
   # What a page's social card says (in the current Gettext locale); the alt
   # text describes it
   defp card(lang, :home) do
@@ -452,6 +458,7 @@ defmodule Site.Pages do
       switch_label: Locale.with_locale(other, fn -> gettext("toolbar.switch_language") end),
       home_path: Locale.path(lang, :home),
       avatar_alt: gettext("header.avatar_alt"),
+      site_name_html: site_name_html(page),
       subtitle: gettext("header.subtitle"),
       made_with: gettext("footer.made_with"),
       by: gettext("footer.by"),
