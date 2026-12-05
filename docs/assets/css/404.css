@@ -18,16 +18,6 @@ body > * {
 html[lang="en-US"] [data-locale]:not([data-locale="en-US"]),
 html[lang="pt-BR"] [data-locale]:not([data-locale="pt-BR"]) { display: none; }
 
-/* The site name in the header looks like the h1 of the other pages */
-.site-name {
-  font-size: 2.6rem;
-  font-weight: 700;
-  line-height: 1.6;
-  color: var(--pink);
-  margin: 0;
-  text-align: inherit;
-}
-
 .message {
   padding: 3rem 0 2.5rem;
   text-align: center;
@@ -37,7 +27,7 @@ html[lang="pt-BR"] [data-locale]:not([data-locale="pt-BR"]) { display: none; }
   font-size: 1.8rem;
   line-height: 1.3;
   color: var(--fg);
-  margin-bottom: 0.75rem;
+  margin: 0 0 0.75rem;
 }
 
 .message .oops {
@@ -55,11 +45,7 @@ html[lang="pt-BR"] [data-locale]:not([data-locale="pt-BR"]) { display: none; }
 }
 
 @media (max-width: 768px) {
-  .site-name { font-size: 2rem; }
   .message { padding: 2rem 0 1.5rem; }
   .message h1 { font-size: 1.5rem; }
 }
 
-@media (max-width: 480px) {
-  .site-name { font-size: 1.7rem; }
-}
