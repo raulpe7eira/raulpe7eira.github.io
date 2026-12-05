@@ -63,4 +63,6 @@
 .rs .tlm text{font-size:11px;font-family:ui-monospace,Menlo,monospace;fill:var(--muted)}
 .rs .it{scroll-margin-top:84px}
 @media(max-width:700px){.rs .rcs{grid-template-columns:1fr}}
-.rs .chips.lg{margin:4px 0 0}
+/* Languages: name, LinkedIn's 5 proficiency steps as a segmented bar (decorative, aria-hidden) and the level in words */
+.rs .lgs{display:grid;grid-template-columns:190px 120px auto;column-gap:16px;row-gap:8px;align-items:center;margin:4px 0}.rs .lgs .seg{display:flex;gap:4px}.rs .lgs .seg i{flex:1;height:8px;border-radius:2px;background:var(--line)}.rs .lgs .seg i.on{background:var(--pink)}.rs .lgs .lv{color:var(--muted);font-size:13px}
+@media(max-width:700px){.rs .lgs{grid-template-columns:120px auto;row-gap:2px}.rs .lgs b{grid-column:1/-1;margin-top:8px}.rs .lgs b:first-child{margin-top:0}}

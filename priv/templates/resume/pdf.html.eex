@@ -89,6 +89,6 @@ p{margin:2px 0}
 <%= for skill <- @view.skills do %>
   <p class="sk"><b><%= skill.label %></b><span><%= Enum.map_join(skill.items, ", ", &escape/1) %></span></p>
 <% end %>
-<p class="sk"><b><%= gettext("resume.spoken_languages") %></b><%= Enum.map_join(@view.languages, ", ", &escape/1) %></p>
+<p class="sk"><b><%= gettext("resume.spoken_languages") %></b><%= Enum.map_join(@view.languages, ", ", &escape("#{&1.name} (#{&1.proficiency})")) %></p>
 </body>
 </html>

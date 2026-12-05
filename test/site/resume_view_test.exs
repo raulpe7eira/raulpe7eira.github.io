@@ -95,11 +95,26 @@ defmodule Site.ResumeViewTest do
              ]
     end
 
-    test "shows each language with its proficiency", %{en_us: view} do
+    test "shows each language with its proficiency and level", %{en_us: view} do
       assert view.languages == [
-               "English (professional)",
-               "Portuguese (native)",
-               "Spanish (elementary)"
+               %{
+                 name: "English",
+                 proficiency: "professional",
+                 level: 3,
+                 steps: [true, true, true, false, false]
+               },
+               %{
+                 name: "Portuguese",
+                 proficiency: "native",
+                 level: 5,
+                 steps: [true, true, true, true, true]
+               },
+               %{
+                 name: "Spanish",
+                 proficiency: "elementary",
+                 level: 1,
+                 steps: [true, false, false, false, false]
+               }
              ]
     end
 
