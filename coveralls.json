@@ -3,6 +3,7 @@
     "lib/site/pdf.ex",
     "lib/site/prumo/cli.ex",
     "lib/site/screenshots.ex",
+    "lib/site/og_images.ex",
     "lib/site/live_reload/watcher.ex",
     "lib/mix/tasks/site.server.ex",
     "lib/mix/tasks/site.images.ex"

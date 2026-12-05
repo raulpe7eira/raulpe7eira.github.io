@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="<%= @lang %>">
+<head>
+<meta charset="UTF-8" />
+<%!-- Captured by Site.OgImages into a 1200×630 JPEG; never published, so its styles stay inline --%>
+<style>
+@font-face { font-family: 'Inter'; font-weight: 400; src: url('/assets/fonts/inter-regular.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 600; src: url('/assets/fonts/inter-semibold.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 700; src: url('/assets/fonts/inter-bold.woff2') format('woff2'); }
+html, body { margin: 0; }
+.card { position: relative; width: 1200px; height: 630px; overflow: hidden; font-family: 'Inter', sans-serif; background: #282a36 url('/assets/images/cover.jpg') center / cover no-repeat; }
+.panel { position: absolute; left: 90px; top: 115px; width: 1020px; height: 400px; box-sizing: border-box; display: flex; align-items: center; gap: 56px; padding: 0 70px; border-radius: 24px; background: rgba(20, 21, 28, 0.74); }
+.avatar { flex: none; width: 228px; height: 228px; border-radius: 50%; border: 6px solid #ff79c6; object-fit: cover; }
+.text { min-width: 0; }
+.heading { margin: 0; color: #ff79c6; font-size: 80px; font-weight: 700; line-height: 1.05; letter-spacing: -0.01em; }
+.line { margin: 22px 0 0; color: #f8f8f2; font-size: 38px; font-weight: 600; line-height: 1.2; }
+.domain { margin: 26px 0 0; color: #8be9fd; font-size: 28px; font-weight: 400; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="panel">
+    <img class="avatar" src="/assets/images/avatar.jpg" alt="" />
+    <div class="text">
+      <p class="heading"><%= escape(@heading) %></p>
+      <p class="line"><%= escape(@line) %></p>
+      <p class="domain"><%= escape(@domain) %></p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -11,6 +11,10 @@ defmodule Site.Pages do
 
   @sitemap_pages [:home, :resume, :privacy]
 
+  # Pages with their own social card (og:image); the others (privacy) share
+  # the home's card in their language, as the 404 has none of its own.
+  @card_pages [:home, :resume]
+
   # Titles are "Subject | Brand" on every page, as on the other sites (static-site
   # standard), so tabs and search results lead with what differs.
   @site_name "Raul Pereira (raulpe7eira)"
@@ -60,6 +64,30 @@ defmodule Site.Pages do
     headers = if host == :cloudflare_pages, do: [headers()], else: []
 
     pages ++ [llms(resume), not_found(host: host)] ++ headers
+  end
+
+  @doc """
+  `{output_path, html}` of every social card (`og:image`): one per page with
+  a card of its own (home and resume) and language. `Site.OgImages` captures
+  each HTML into a 1200×630 JPEG at `output_path`, under `docs/`; the English
+  home's is `og-image.jpg`, the site's default card.
+  """
+  def og_cards do
+    for page <- @card_pages, lang <- Locale.langs() do
+      Locale.with_locale(lang, fn ->
+        card = card(lang, page)
+
+        html =
+          Templates.og_card(
+            lang: Locale.get(lang).lang,
+            heading: card.heading,
+            line: card.line,
+            domain: card.domain
+          )
+
+        {card_file(lang, page), html}
+      end)
+    end
   end
 
   @doc "`{output_path, url}` of every page listed in the sitemap, in sitemap order."
@@ -354,6 +382,48 @@ defmodule Site.Pages do
 
   defp page_title(subject), do: subject <> @title_separator <> @site_name
 
+  # What a page's social card says (in the current Gettext locale); the alt
+  # text describes it
+  defp card(lang, :home) do
+    job_title = gettext("profile.job_title")
+
+    %{
+      heading: "raulpe7eira",
+      line: job_title,
+      domain: domain(lang, :home),
+      alt: @site_name <> " - " <> job_title
+    }
+  end
+
+  defp card(lang, :resume) do
+    heading = gettext("resume.title")
+    line = gettext("profile.job_title")
+
+    %{
+      heading: heading,
+      line: line,
+      domain: domain(lang, :resume),
+      alt: heading <> " - " <> @site_name <> " - " <> line
+    }
+  end
+
+  defp card(lang, _page), do: card(lang, :home)
+
+  # the address as the card shows it, e.g. "raulpe7eira.tech/pt/resume"
+  defp domain(lang, page),
+    do: "raulpe7eira.tech" <> String.trim_trailing(Locale.path(lang, page), "/")
+
+  defp card_page(page) when page in @card_pages, do: page
+  defp card_page(_page), do: :home
+
+  # the English home's card keeps the standard name (og-image.jpg, the site's
+  # default card); the others add the page and the language
+  defp card_file(:en_us, :home), do: "assets/images/og-image.jpg"
+  defp card_file(lang, :home), do: "assets/images/og-image-#{locale_suffix(lang)}.jpg"
+  defp card_file(lang, page), do: "assets/images/og-image-#{page}-#{locale_suffix(lang)}.jpg"
+
+  defp locale_suffix(lang), do: String.downcase(Locale.get(lang).lang)
+
   defp base(lang, page, opts) do
     locale = Locale.get(lang)
     other = Locale.other(lang)
@@ -372,6 +442,8 @@ defmodule Site.Pages do
       url_pt_br: Locale.url(:pt_br, page),
       og_locale: locale.og_locale,
       og_locale_alternate: other_locale.og_locale,
+      og_image: Locale.base_url() <> "/" <> card_file(lang, card_page(page)),
+      og_image_alt: card(lang, page).alt,
       page_btn_attrs: page_btn_attrs(lang, page),
       page_btn_label: gettext("toolbar.resume"),
       switch_href: Locale.path(other, page),

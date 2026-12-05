@@ -2,63 +2,66 @@
 msgid ""
 msgstr ""
 
-#: lib/site/pages.ex:252
-#: lib/site/pages.ex:263
-#: lib/site/pages.ex:305
-#: lib/site/pages.ex:313
-#: lib/site/pages.ex:367
+#: lib/site/pages.ex:280
+#: lib/site/pages.ex:291
+#: lib/site/pages.ex:333
+#: lib/site/pages.ex:341
+#: lib/site/pages.ex:388
+#: lib/site/pages.ex:400
+#: lib/site/pages.ex:437
 #, elixir-autogen
 msgid "profile.job_title"
 msgstr ""
 
-#: lib/site/pages.ex:265
+#: lib/site/pages.ex:293
 #, elixir-autogen
 msgid "home.description"
 msgstr ""
 
-#: lib/site/pages.ex:159
-#: lib/site/pages.ex:376
+#: lib/site/pages.ex:187
+#: lib/site/pages.ex:448
 #, elixir-autogen
 msgid "toolbar.resume"
 msgstr ""
 
-#: lib/site/pages.ex:163
-#: lib/site/pages.ex:380
+#: lib/site/pages.ex:191
+#: lib/site/pages.ex:452
 #, elixir-autogen
 msgid "toolbar.switch_language"
 msgstr ""
 
-#: lib/site/pages.ex:166
-#: lib/site/pages.ex:382
+#: lib/site/pages.ex:194
+#: lib/site/pages.ex:454
 #, elixir-autogen
 msgid "header.avatar_alt"
 msgstr ""
 
-#: lib/site/pages.ex:167
-#: lib/site/pages.ex:383
+#: lib/site/pages.ex:195
+#: lib/site/pages.ex:455
 #, elixir-autogen
 msgid "header.subtitle"
 msgstr ""
 
-#: lib/site/pages.ex:171
-#: lib/site/pages.ex:384
+#: lib/site/pages.ex:199
+#: lib/site/pages.ex:456
 #, elixir-autogen
 msgid "footer.made_with"
 msgstr ""
 
-#: lib/site/pages.ex:172
-#: lib/site/pages.ex:385
+#: lib/site/pages.ex:200
+#: lib/site/pages.ex:457
 #, elixir-autogen
 msgid "footer.by"
 msgstr ""
 
-#: lib/site/pages.ex:251
-#: lib/site/pages.ex:296
+#: lib/site/pages.ex:279
+#: lib/site/pages.ex:324
+#: lib/site/pages.ex:399
 #, elixir-autogen
 msgid "resume.title"
 msgstr ""
 
-#: lib/site/pages.ex:297
+#: lib/site/pages.ex:325
 #, elixir-autogen
 msgid "resume.description"
 msgstr ""
@@ -117,7 +120,7 @@ msgstr ""
 msgid "resume.projects"
 msgstr ""
 
-#: lib/site/templates.ex:46
+#: lib/site/templates.ex:47
 #: priv/templates/resume/page.html.eex:90
 #, elixir-autogen
 msgid "resume.stack"
@@ -291,33 +294,33 @@ msgstr ""
 msgid "proficiency.native_or_bilingual"
 msgstr ""
 
-#: lib/site/pages.ex:344
+#: lib/site/pages.ex:372
 #, elixir-autogen
 msgid "privacy.title"
 msgstr ""
 
-#: lib/site/pages.ex:345
+#: lib/site/pages.ex:373
 #, elixir-autogen
 msgid "privacy.description"
 msgstr ""
 
-#: lib/site/pages.ex:165
-#: lib/site/pages.ex:390
+#: lib/site/pages.ex:193
+#: lib/site/pages.ex:462
 #, elixir-autogen
 msgid "footer.privacy"
 msgstr ""
 
-#: lib/site/pages.ex:391
+#: lib/site/pages.ex:463
 #, elixir-autogen
 msgid "consent.text"
 msgstr ""
 
-#: lib/site/pages.ex:392
+#: lib/site/pages.ex:464
 #, elixir-autogen
 msgid "consent.accept"
 msgstr ""
 
-#: lib/site/pages.ex:393
+#: lib/site/pages.ex:465
 #, elixir-autogen
 msgid "consent.decline"
 msgstr ""
@@ -382,24 +385,24 @@ msgstr ""
 msgid "resume.languages"
 msgstr ""
 
-#: lib/site/pages.ex:168
+#: lib/site/pages.ex:196
 #, elixir-autogen, elixir-format
 msgid "not_found.oops"
 msgstr ""
 
-#: lib/site/pages.ex:170
+#: lib/site/pages.ex:198
 #, elixir-autogen, elixir-format
 msgid "not_found.text"
 msgstr ""
 
-#: lib/site/pages.ex:142
-#: lib/site/pages.ex:169
+#: lib/site/pages.ex:170
+#: lib/site/pages.ex:197
 #, elixir-autogen, elixir-format
 msgid "not_found.title"
 msgstr ""
 
-#: lib/site/pages.ex:173
-#: lib/site/pages.ex:387
+#: lib/site/pages.ex:201
+#: lib/site/pages.ex:459
 #, elixir-autogen, elixir-format
 msgid "footer.love"
 msgstr ""
