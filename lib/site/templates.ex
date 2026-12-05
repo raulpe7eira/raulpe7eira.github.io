@@ -23,6 +23,7 @@ defmodule Site.Templates do
     {:privacy_pt_br, "privacy/pt-br.html.eex", [:_assigns]},
     {:resume, "resume/page.html.eex", [:assigns]},
     {:resume_pdf, "resume/pdf.html.eex", [:assigns]},
+    {:og_card, "og/card.html.eex", [:assigns]},
     {:social, "partials/social.html.eex", [:_assigns]},
     {:jsonld_home, "partials/jsonld_home.html.eex", [:assigns]},
     {:jsonld_resume, "partials/jsonld_resume.html.eex", [:assigns]},

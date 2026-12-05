@@ -1,5 +1,5 @@
 defmodule Mix.Tasks.Site.Images do
-  @shortdoc "Builds the site images: logos, favicons, avatar and screenshots"
+  @shortdoc "Builds the site images: logos, favicons, avatar, screenshots and social cards"
   @moduledoc """
   Builds the site images into `docs/`. The first argument is the kind of
   image, which decides the other arguments and how the image looks:
@@ -10,6 +10,7 @@ defmodule Mix.Tasks.Site.Images do
       mix site.images favicons path/to/photo.jpg
       mix site.images avatar path/to/photo.jpg
       mix site.images screenshots
+    mix site.images og
 
     * `company` - square employer logo on the resume timeline,
       `sq-<slug>.png` (see `Site.Logo`); `--center` recenters a logo that is
@@ -20,6 +21,9 @@ defmodule Mix.Tasks.Site.Images do
     * `avatar` - the home page photo, from my photo (see `Site.Photo`)
     * `screenshots` - home page screenshots for the web manifest, captured
       with headless Chrome (see `Site.Screenshots`)
+    * `og` - the social cards (`og:image`) of the home and the resume in each
+      language, captured with headless Chrome (see `Site.OgImages`); run it
+      after changing their text (job title, page titles)
 
   The name is the one in `data/` (company display name, client or project
   name), so the file matches what the resume looks for.
@@ -37,6 +41,7 @@ defmodule Mix.Tasks.Site.Images do
     mix site.images favicons path/to/photo.jpg
     mix site.images avatar path/to/photo.jpg
     mix site.images screenshots
+    mix site.images og
   """
 
   @impl Mix.Task
@@ -48,6 +53,7 @@ defmodule Mix.Tasks.Site.Images do
       ["favicons", source] -> photo(source, &Site.Photo.favicons/1)
       ["avatar", source] -> photo(source, &Site.Photo.avatar/1)
       ["screenshots"] -> screenshots()
+      ["og"] -> og()
       _other -> Mix.raise(@usage)
     end
   end
@@ -86,6 +92,14 @@ defmodule Mix.Tasks.Site.Images do
       path = Path.join(@docs, file)
       File.mkdir_p!(Path.dirname(path))
       File.write!(path, binary)
+      Mix.shell().info("wrote #{path}")
+    end
+  end
+
+  defp og do
+    Mix.Task.run("app.start")
+
+    for path <- Site.OgImages.build(@docs) do
       Mix.shell().info("wrote #{path}")
     end
   end

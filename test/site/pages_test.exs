@@ -79,6 +79,16 @@ defmodule Site.PagesTest do
                ~s(<meta property="og:image" content="https://www.raulpe7eira.tech/assets/images/og-image.jpg" />)
     end
 
+    test "Portuguese home has its own social card" do
+      assert home(:pt_br) =~
+               ~s(<meta name="twitter:image" content="https://www.raulpe7eira.tech/assets/images/og-image-pt-br.jpg" />)
+    end
+
+    test "describes the card in the image alt" do
+      assert home(:pt_br) =~
+               ~s|<meta property="og:image:alt" content="Raul Pereira (raulpe7eira) - Engenheiro de Software" />|
+    end
+
     test "English language switch is named by its visible code, then where it goes" do
       assert home(:en_us) =~ ~s(aria-label="EN, Ver em português" title="Ver em português">EN</a>)
     end
@@ -199,6 +209,16 @@ defmodule Site.PagesTest do
       assert {"pt/privacy/index.html", _html} = Pages.privacy(:pt_br)
     end
 
+    test "shares the home's social card in its language" do
+      assert privacy(:pt_br) =~
+               ~s(<meta property="og:image" content="https://www.raulpe7eira.tech/assets/images/og-image-pt-br.jpg" />)
+    end
+
+    test "describes the home's card in the image alt" do
+      assert privacy(:en_us) =~
+               ~s|<meta property="og:image:alt" content="Raul Pereira (raulpe7eira) - Software Engineer" />|
+    end
+
     test "has the English title" do
       assert privacy(:en_us) =~ "<title>Privacy | Raul Pereira (raulpe7eira)</title>"
     end
@@ -279,6 +299,16 @@ defmodule Site.PagesTest do
 
     test "has the Portuguese title", %{resume: resume} do
       assert resume(:pt_br, resume) =~ "<title>Currículo | Raul Pereira (raulpe7eira)</title>"
+    end
+
+    test "has its own social card", %{resume: resume} do
+      assert resume(:pt_br, resume) =~
+               ~s(<meta property="og:image" content="https://www.raulpe7eira.tech/assets/images/og-image-resume-pt-br.jpg" />)
+    end
+
+    test "describes its card in the image alt", %{resume: resume} do
+      assert resume(:en_us, resume) =~
+               ~s|<meta name="twitter:image:alt" content="Resume - Raul Pereira (raulpe7eira) - Software Engineer" />|
     end
 
     test "lists the recommendations under an anchor", %{resume: resume} do
@@ -563,6 +593,40 @@ defmodule Site.PagesTest do
     end
   end
 
+  describe "og_cards/0" do
+    test "has a card for the home and the resume in each language" do
+      assert Enum.map(Pages.og_cards(), &elem(&1, 0)) == [
+               "assets/images/og-image.jpg",
+               "assets/images/og-image-pt-br.jpg",
+               "assets/images/og-image-resume-en-us.jpg",
+               "assets/images/og-image-resume-pt-br.jpg"
+             ]
+    end
+
+    test "writes the page title, job title and address on the resume card" do
+      html = og_card("assets/images/og-image-resume-pt-br.jpg")
+
+      assert html =~ ~s(<p class="heading">Currículo</p>)
+      assert html =~ ~s(<p class="line">Engenheiro de Software</p>)
+      assert html =~ ~s(<p class="domain">raulpe7eira.tech/pt/resume</p>)
+    end
+
+    test "writes the handle and job title on the home card" do
+      html = og_card("assets/images/og-image.jpg")
+
+      assert html =~ ~s(<p class="heading">raulpe7eira</p>)
+      assert html =~ ~s(<p class="line">Software Engineer</p>)
+    end
+
+    test "loads the site's fonts and images from the site's root" do
+      assert og_card("assets/images/og-image.jpg") =~ "url('/assets/images/cover.jpg')"
+    end
+
+    test "marks the card's language" do
+      assert og_card("assets/images/og-image-pt-br.jpg") =~ ~s(<html lang="pt-BR">)
+    end
+  end
+
   describe "sitemap_pages/0" do
     test "lists each page with its URL, homes first" do
       assert Pages.sitemap_pages() == [
@@ -796,6 +860,7 @@ defmodule Site.PagesTest do
   end
 
   defp home(lang), do: lang |> Pages.home() |> elem(1)
+  defp og_card(file), do: Pages.og_cards() |> Map.new() |> Map.fetch!(file)
   defp privacy(lang), do: lang |> Pages.privacy() |> elem(1)
   defp sitemap, do: lastmods() |> Pages.sitemap() |> elem(1)
   defp llms(resume), do: resume |> Pages.llms() |> elem(1)
