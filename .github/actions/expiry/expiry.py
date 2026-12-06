@@ -84,7 +84,9 @@ def security_txt_expiry(host):
 
 
 def days(d):
-    return (d - NOW).days
+    # Calendar days, in the date's own time zone (the one shown), so two rows with the same date
+    # show the same count whatever the hour of the run or of the expiry.
+    return (d.date() - NOW.astimezone(d.tzinfo).date()).days
 
 
 def main():
@@ -108,7 +110,7 @@ def main():
     dom = None
     try:
         dom = domain_expiry(domain)
-        ok = days(dom) > limit["domain"]
+        ok = days(dom) >= limit["domain"]
         row(f"Domain `{domain}`", dom, "OK" if ok else "FAIL",
             f"renew at the registrar (alert under {limit['domain']} days)")
         if not ok:
@@ -118,7 +120,7 @@ def main():
 
     try:
         cert = tls_expiry(host)
-        ok = days(cert) > limit["tls"]
+        ok = days(cert) >= limit["tls"]
         row(f"TLS `{host}`", cert, "OK" if ok else "FAIL",
             f"renewed by {renewed_by} (alert under {limit['tls']} days)")
         if not ok:
@@ -133,7 +135,7 @@ def main():
             notices.append(f"no security.txt on {host}")
         else:
             problems = []
-            if days(sec) <= limit["sec"]:
+            if days(sec) < limit["sec"]:
                 problems.append(f"expires in {days(sec)} days")
             if days(sec) > 366:
                 problems.append("more than a year ahead (RFC 9116)")
