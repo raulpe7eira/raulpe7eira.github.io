@@ -2,7 +2,6 @@
 
 [![CI](https://github.com/raulpe7eira/raulpe7eira.github.io/actions/workflows/ci.yml/badge.svg)](https://github.com/raulpe7eira/raulpe7eira.github.io/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/raulpe7eira/raulpe7eira.github.io/graph/badge.svg?token=ZQ5KGRQ66Q)](https://codecov.io/gh/raulpe7eira/raulpe7eira.github.io)
-
 [![GitHub Pages](https://github.com/raulpe7eira/raulpe7eira.github.io/actions/workflows/pages/pages-build-deployment/badge.svg)](https://github.com/raulpe7eira/raulpe7eira.github.io/actions/workflows/pages/pages-build-deployment)
 
 [![Weekly](https://github.com/raulpe7eira/raulpe7eira.github.io/actions/workflows/weekly.yml/badge.svg)](https://github.com/raulpe7eira/raulpe7eira.github.io/actions/workflows/weekly.yml)
