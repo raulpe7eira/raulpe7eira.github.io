@@ -1,0 +1,43 @@
+name: Expiry
+description: >-
+  Checks a site's expiry dates: the domain's registration (RDAP), the TLS certificate and
+  security.txt's Expires (RFC 9116). Fails when one is close. A copy of rlz-hub/ci's expiry action
+  (private to that organization), with who renews the certificate and how to move Expires as
+  inputs; keep them in step.
+inputs:
+  domain:
+    description: Registered domain, e.g. example.com.
+    required: true
+  host:
+    description: Host serving the site; www.<domain> when empty.
+    default: ""
+  domain-days:
+    description: Fail when the domain expires within this many days.
+    default: "60"
+  tls-days:
+    description: Fail when the TLS certificate expires within this many days.
+    default: "25"
+  security-txt-days:
+    description: Fail when security.txt's Expires is within this many days.
+    default: "45"
+  tls-renewed-by:
+    description: Who renews the TLS certificate, shown in the report.
+    default: Cloudflare
+  security-txt-fix:
+    description: How to move security.txt's Expires, shown when it is close.
+    default: ""
+runs:
+  using: composite
+  steps:
+    # The runner's python3, standard library only: nothing to install.
+    - name: Expiry dates
+      shell: bash
+      env:
+        DOMAIN: ${{ inputs.domain }}
+        HOST: ${{ inputs.host }}
+        DOMAIN_DAYS: ${{ inputs.domain-days }}
+        TLS_DAYS: ${{ inputs.tls-days }}
+        SECURITY_TXT_DAYS: ${{ inputs.security-txt-days }}
+        TLS_RENEWED_BY: ${{ inputs.tls-renewed-by }}
+        SECURITY_TXT_FIX: ${{ inputs.security-txt-fix }}
+      run: python3 -I "$GITHUB_ACTION_PATH/expiry.py" "$DOMAIN" "$HOST"

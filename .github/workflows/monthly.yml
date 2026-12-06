@@ -1,0 +1,34 @@
+name: Monthly
+
+# Dates run out with no commit here: the domain's registration (no auto-renew at the registrar),
+# the TLS certificate and security.txt's Expires. They move slowly, so they're checked once a
+# month; a failed run notifies by email.
+on:
+  schedule:
+    # the 1st of each month, 09:00 UTC (06:00 in Brasília)
+    - cron: "0 9 1 * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  # The domain's expiry from its registry (RDAP; fails under 60 days), the TLS certificate and
+  # security.txt's Expires (45, RFC 9116). Dates in the job summary.
+  expiry:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/expiry
+        with:
+          domain: raulpe7eira.tech
+          # GitHub Pages (Let's Encrypt) renews later than Cloudflare: a certificate with 30 days
+          # left is normal here, so only under 14 the renewal looks stuck
+          tls-days: 14
+          tls-renewed-by: GitHub Pages
+          security-txt-fix: >-
+            Rebuild with mix site.build: it moves Expires to a year ahead when fewer than 30 days
+            are left
