@@ -3,10 +3,8 @@
 [![CI](https://github.com/raulpe7eira/raulpe7eira.github.io/actions/workflows/ci.yml/badge.svg)](https://github.com/raulpe7eira/raulpe7eira.github.io/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/raulpe7eira/raulpe7eira.github.io/graph/badge.svg?token=ZQ5KGRQ66Q)](https://codecov.io/gh/raulpe7eira/raulpe7eira.github.io)
 [![GitHub Pages](https://github.com/raulpe7eira/raulpe7eira.github.io/actions/workflows/pages/pages-build-deployment/badge.svg)](https://github.com/raulpe7eira/raulpe7eira.github.io/actions/workflows/pages/pages-build-deployment)
-
 [![Weekly](https://github.com/raulpe7eira/raulpe7eira.github.io/actions/workflows/weekly.yml/badge.svg)](https://github.com/raulpe7eira/raulpe7eira.github.io/actions/workflows/weekly.yml)
 [![Monthly](https://github.com/raulpe7eira/raulpe7eira.github.io/actions/workflows/monthly.yml/badge.svg)](https://github.com/raulpe7eira/raulpe7eira.github.io/actions/workflows/monthly.yml)
-
 [![Elixir](https://img.shields.io/badge/Elixir-1.20-4B275F?logo=elixir&logoColor=white)](https://elixir-lang.org)
 [![License: MIT](https://img.shields.io/github/license/raulpe7eira/raulpe7eira.github.io)](LICENSE)
 
