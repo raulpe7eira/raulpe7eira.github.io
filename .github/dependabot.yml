@@ -17,6 +17,9 @@ updates:
       interval: daily
     cooldown:
       default-days: 7
+      # our own tools (Prumo): versioned, every release reviewed, so they arrive the next day
+      exclude:
+        - "r3m-tech/prumo"
     commit-message:
       prefix: ci(deps)
 
