@@ -105,7 +105,7 @@ jobs:
       # version on the developer's machine, so a moved tag must not change it.
       - name: Prumo
         if: ${{ !cancelled() }}
-        uses: r3m-tech/prumo@e9468fc407a2a0952858f70605cf55d01b3cd962 # v1.2.4
+        uses: r3m-tech/prumo@80d63b06426e8cf5811c1bba639ecb20a16c7c93 # v1.2.5
         with:
           host: github-pages
           # embedded by the resume PDF only
