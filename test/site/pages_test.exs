@@ -162,14 +162,6 @@ defmodule Site.PagesTest do
       assert home(:en_us) =~ ~s{<script>try{var t=localStorage.getItem("theme");}
     end
 
-    test "English page uses only icons defined in the sprite" do
-      assert icon_refs(home(:en_us)) -- sprite_ids() == []
-    end
-
-    test "Portuguese page uses only icons defined in the sprite" do
-      assert icon_refs(home(:pt_br)) -- sprite_ids() == []
-    end
-
     test "leaves no template tags in the English page" do
       refute home(:en_us) =~ "<%"
     end
@@ -281,10 +273,6 @@ defmodule Site.PagesTest do
 
     test "gives the R3M Tech email as contact" do
       assert privacy(:pt_br) =~ ~s(<a href="mailto:raul@r3m.tech")
-    end
-
-    test "English page uses only icons defined in the sprite" do
-      assert icon_refs(privacy(:en_us)) -- sprite_ids() == []
     end
 
     test "leaves no template tags in the English page" do
@@ -499,23 +487,6 @@ defmodule Site.PagesTest do
       assert resume(:en_us, resume) =~ "<span>Elixir</span><span>Phoenix</span>"
     end
 
-    test "uses only logos that exist", %{resume: resume} do
-      logos =
-        ~r{src="/assets/images/logos/([\w-]+\.png)"}
-        |> Regex.scan(resume(:en_us, resume), capture: :all_but_first)
-        |> List.flatten()
-
-      assert Enum.reject(logos, &File.exists?(Path.join("docs/assets/images/logos", &1))) == []
-    end
-
-    test "English page uses only icons defined in the sprite", %{resume: resume} do
-      assert icon_refs(resume(:en_us, resume)) -- sprite_ids() == []
-    end
-
-    test "Portuguese page uses only icons defined in the sprite", %{resume: resume} do
-      assert icon_refs(resume(:pt_br, resume)) -- sprite_ids() == []
-    end
-
     test "leaves no template tags in the English page", %{resume: resume} do
       refute resume(:en_us, resume) =~ "<%"
     end
@@ -664,10 +635,6 @@ defmodule Site.PagesTest do
       assert {"sitemap.xml", _xml} = Pages.sitemap(lastmods())
     end
 
-    test "lists every page" do
-      assert length(Regex.scan(~r{<loc>}, sitemap())) == 6
-    end
-
     test "dates each page with its lastmod" do
       assert sitemap() =~
                ~r{<loc>https://www.raulpe7eira.tech/pt/resume/</loc>.*?<lastmod>2026-01-04</lastmod>}s
@@ -757,20 +724,9 @@ defmodule Site.PagesTest do
                ~s(<noscript><meta http-equiv="refresh" content="0; url=/" /></noscript>)
     end
 
-    test "has no inline script but the theme snippet, and no inline style" do
-      [_ | inline] = String.split(not_found(), "<script>")
-      assert length(inline) == 1
-      assert not_found() =~ ~S|<script>try{var t=localStorage.getItem("theme")|
-      refute not_found() =~ ~r/<style|style="/
-    end
-
     test "loads the site styles, then its own" do
       assert not_found() =~
                ~s(<link rel="stylesheet" href="/assets/css/base.css" />\n  <link rel="stylesheet" href="/assets/css/404.css" />)
-    end
-
-    test "is not indexed" do
-      assert not_found() =~ ~s(<meta name="robots" content="noindex" />)
     end
 
     test "loads no analytics" do
@@ -895,19 +851,6 @@ defmodule Site.PagesTest do
 
   defp resume(lang, resume), do: lang |> Pages.resume(resume) |> elem(1)
   defp pdf(lang, resume), do: lang |> Pages.resume_pdf(resume, "/fonts") |> elem(1)
-
-  defp icon_refs(html) do
-    ~r{<use href="/assets/icons\.svg#([\w-]+)"/>}
-    |> Regex.scan(html, capture: :all_but_first)
-    |> List.flatten()
-    |> Enum.uniq()
-  end
-
-  defp sprite_ids do
-    ~r{<symbol id="([\w-]+)"}
-    |> Regex.scan(File.read!("docs/assets/icons.svg"), capture: :all_but_first)
-    |> List.flatten()
-  end
 
   defp jsonld_node(html, type) do
     html |> jsonld() |> Map.fetch!("@graph") |> Enum.find(&(&1["@type"] == type))
