@@ -140,15 +140,12 @@ msgstr "adquirida"
 
 #: priv/templates/resume/page.html.eex:47
 #: priv/templates/resume/page.html.eex:48
-#: priv/templates/resume/page.html.eex:48
 #: priv/templates/resume/page.html.eex:80
-#: priv/templates/resume/page.html.eex:82
 #: priv/templates/resume/page.html.eex:82
 #, elixir-autogen
 msgid "resume.acquired_by"
 msgstr "adquirida pela %{company}"
 
-#: priv/templates/resume/page.html.eex:110
 #: priv/templates/resume/page.html.eex:110
 #, elixir-autogen
 msgid "resume.closed_in"
