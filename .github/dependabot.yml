@@ -23,9 +23,12 @@ updates:
     commit-message:
       prefix: ci(deps)
 
-  # cspell and its dictionaries for the spelling action (.github/actions/spelling)
+  # The npm directories are outside .github/ on purpose: GitHub refuses Dependabot's pull requests
+  # that change npm manifests under .github/ (400 "invalid or unauthorized changes").
+  #
+  # cspell and its dictionaries for the spelling action (actions/spelling)
   - package-ecosystem: npm
-    directory: /.github/actions/spelling
+    directory: /actions/spelling
     schedule:
       interval: daily
     cooldown:
@@ -33,9 +36,9 @@ updates:
     commit-message:
       prefix: ci(deps)
 
-  # Lighthouse for the lighthouse action (.github/actions/lighthouse)
+  # Lighthouse for the lighthouse action (actions/lighthouse)
   - package-ecosystem: npm
-    directory: /.github/actions/lighthouse
+    directory: /actions/lighthouse
     schedule:
       interval: daily
     cooldown:

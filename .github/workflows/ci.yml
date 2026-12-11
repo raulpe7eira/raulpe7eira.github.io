@@ -26,7 +26,7 @@ jobs:
         with:
           persist-credentials: false
       - id: setup
-        uses: ./.github/actions/setup
+        uses: ./actions/setup
 
       - name: Compile
         id: compile
@@ -52,7 +52,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 0 # gitleaks scans the full history
       - id: setup
-        uses: ./.github/actions/setup
+        uses: ./actions/setup
 
       - name: Hex audit
         run: mix hex.audit
@@ -66,7 +66,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup
+      - uses: ./actions/setup
         with:
           save-cache: "true"
 
@@ -88,7 +88,7 @@ jobs:
         with:
           persist-credentials: false
       - id: setup
-        uses: ./.github/actions/setup
+        uses: ./actions/setup
 
       - name: Generated pages are up to date
         id: build
@@ -113,7 +113,7 @@ jobs:
             assets/fonts/inter-bold.woff2
 
   # Spelling of the pages' text with cspell, English and Portuguese on every page (the resume
-  # shows each recommendation in its original language). .github/actions/spelling is a copy of
+  # shows each recommendation in its original language). actions/spelling is a copy of
   # rlz-hub/ci's spelling action: shared rules skip markup; this site's words and two extra rules
   # (the PDF download names, the raulpe7eira handle) are in cspell.json.
   spelling:
@@ -126,12 +126,12 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      - uses: ./.github/actions/spelling
+      - uses: ./actions/spelling
         with:
           language: en,pt-BR
 
   # Lighthouse (mobile profile) on the six pages (home, resume and privacy, in English and Portuguese), served locally from docs/:
-  # .github/actions/lighthouse is a copy of rlz-hub/ci's lighthouse action. Accessibility, best
+  # actions/lighthouse is a copy of rlz-hub/ci's lighthouse action. Accessibility, best
   # practices and SEO must be 100; performance below 90 only warns (the runners' speed varies).
   # Scores in the job summary; HTML/JSON reports in the run's "lighthouse" artifact (14 days).
   lighthouse:
@@ -144,7 +144,7 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      - uses: ./.github/actions/lighthouse
+      - uses: ./actions/lighthouse
         with:
           pages: / /pt/ /resume/ /pt/resume/ /privacy/ /pt/privacy/
       - if: ${{ !cancelled() }}
