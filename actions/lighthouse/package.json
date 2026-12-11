@@ -3,6 +3,6 @@
   "private": true,
   "description": "Lighthouse for the lighthouse job of ci.yml (installed with npm ci from the lockfile). Same as rlz-hub/ci's lighthouse action.",
   "dependencies": {
-    "lighthouse": "13.6.0"
+    "lighthouse": "13.7.0"
   }
 }
