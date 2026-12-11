@@ -1,6 +1,6 @@
 # zizmor configuration (https://docs.zizmor.sh/configuration/)
 rules:
-  # Suggests GitHub's self-repository syntax (`uses: $/…`) in place of `./.github/actions/setup`.
+  # Suggests GitHub's self-repository syntax (`uses: $/…`) in place of `./actions/setup`.
   # actionlint doesn't understand that syntax yet (rhysd/actionlint#711), and both mean the same
   # local action. Re-enable once actionlint supports it.
   self-repository:
