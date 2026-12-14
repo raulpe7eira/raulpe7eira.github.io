@@ -1,9 +1,13 @@
 name: CI
 
+# Markdown-only changes (README, CLAUDE.md) run nothing: the site is generated into docs/, which
+# has no Markdown
 on:
   push:
     branches: [main]
+    paths-ignore: ["**.md"]
   pull_request:
+    paths-ignore: ["**.md"]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -16,64 +20,60 @@ env:
   MIX_ENV: test
 
 jobs:
-  # Independent jobs so each category shows up as its own check on the PR and
-  # all of them report in a single run. Checks within a job keep running after
-  # a failure (once setup succeeded), so one push surfaces every problem.
-  lint:
+  # One job, not one per category: Actions bills each job rounded up to a whole minute, so seven
+  # short parallel jobs cost seven minutes where one sequential job costs a few, and setup (Erlang,
+  # Elixir, deps) runs once. Every check after setup still runs when an earlier one fails, so one
+  # push surfaces every problem.
+  #
+  # On main only the tests run (Codecov needs main's coverage as the base of the PRs'
+  # comparison); the rest already ran on the PR, on the same commit.
+  ci:
     runs-on: ubuntu-24.04
+    env:
+      PR: ${{ github.event_name == 'pull_request' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: ${{ github.event_name == 'pull_request' && '0' || '1' }} # gitleaks scans the full history
+      # Erlang, Elixir, gitleaks and Node (for the spelling and Lighthouse actions) from mise.toml
       - id: setup
         uses: ./actions/setup
-
-      - name: Compile
-        id: compile
-        run: mix compile --warnings-as-errors
-      - name: Unused deps
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: mix deps.unlock --check-unused
-      - name: Format
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: mix format --check-formatted
-      - name: Credo
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: mix credo --strict
-      - name: Gettext
-        if: ${{ !cancelled() && steps.compile.outcome == 'success' }}
-        run: mix gettext.extract --check-up-to-date
-
-  security:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0 # gitleaks scans the full history
-      - id: setup
-        uses: ./actions/setup
-
-      - name: Hex audit
-        run: mix hex.audit
-      - name: Gitleaks
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: gitleaks git --redact --no-banner --verbose
-
-  test:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./actions/setup
         with:
           save-cache: "true"
 
-      - name: Tests with coverage
-        run: mix coveralls.lcov
+      # Lint
+      - name: Compile
+        id: compile
+        if: ${{ env.PR == 'true' }}
+        run: mix compile --warnings-as-errors
+      - name: Unused deps
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && env.PR == 'true' }}
+        run: mix deps.unlock --check-unused
+      - name: Format
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && env.PR == 'true' }}
+        run: mix format --check-formatted
+      - name: Credo
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && env.PR == 'true' }}
+        run: mix credo --strict
+      - name: Gettext
+        if: ${{ !cancelled() && steps.compile.outcome == 'success' && env.PR == 'true' }}
+        run: mix gettext.extract --check-up-to-date
 
+      # Security
+      - name: Hex audit
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && env.PR == 'true' }}
+        run: mix hex.audit
+      - name: Gitleaks
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && env.PR == 'true' }}
+        run: gitleaks git --redact --no-banner --verbose
+
+      # Tests; fails below the minimum in coveralls.json
+      - name: Tests with coverage
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: mix coveralls.lcov
       - name: Upload coverage to Codecov
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
@@ -81,30 +81,22 @@ jobs:
           disable_search: true
           fail_ci_if_error: true
 
-  site:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - id: setup
-        uses: ./actions/setup
-
+      # Site
       - name: Generated pages are up to date
-        id: build
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && env.PR == 'true' }}
         run: |
           mix site.build --no-pdf
           git diff --exit-code docs/
       # Prumo runs as the Action below (annotations on the PR), so only the PDFs here
       - name: Resume PDFs match the sources
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && env.PR == 'true' }}
         run: mix site.check --no-prumo
       # Checks docs/ against the static-site standard (https://github.com/r3m-tech/prumo):
       # references, unused files, SEO, JSON-LD, manifest, the CSP <meta>, HTML.
       # Pinned to a commit (Dependabot bumps it): `mix site.check` runs this same
       # version on the developer's machine, so a moved tag must not change it.
       - name: Prumo
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && env.PR == 'true' }}
         uses: r3m-tech/prumo@2f83b391b37f6bd15b4814342e6239669b140f1f # v1.3.1
         with:
           host: github-pages
@@ -112,42 +104,27 @@ jobs:
           ignore-unused: |
             assets/fonts/inter-bold.woff2
 
-  # Spelling of the pages' text with cspell, English and Portuguese on every page (the resume
-  # shows each recommendation in its original language). actions/spelling is a copy of
-  # rlz-hub/ci's spelling action: shared rules skip markup; this site's words and two extra rules
-  # (the PDF download names, the raulpe7eira handle) are in cspell.json.
-  spelling:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-          package-manager-cache: false
-      - uses: ./actions/spelling
+      # Spelling of the pages' text with cspell, English and Portuguese on every page (the resume
+      # shows each recommendation in its original language). actions/spelling is a copy of
+      # rlz-hub/ci's spelling action: shared rules skip markup; this site's words and two extra rules
+      # (the PDF download names, the raulpe7eira handle) are in cspell.json.
+      - name: Spelling
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && env.PR == 'true' }}
+        uses: ./actions/spelling
         with:
           language: en,pt-BR
 
-  # Lighthouse (mobile profile) on the six pages (home, resume and privacy, in English and Portuguese), served locally from docs/:
-  # actions/lighthouse is a copy of rlz-hub/ci's lighthouse action. Accessibility, best
-  # practices and SEO must be 100; performance below 90 only warns (the runners' speed varies).
-  # Scores in the job summary; HTML/JSON reports in the run's "lighthouse" artifact (14 days).
-  lighthouse:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-          package-manager-cache: false
-      - uses: ./actions/lighthouse
+      # Lighthouse (mobile profile) on the six pages (home, resume and privacy, in English and
+      # Portuguese), served locally from docs/: actions/lighthouse is a copy of rlz-hub/ci's
+      # lighthouse action. Accessibility, best practices and SEO must be 100; performance below 90
+      # only warns (the runners' speed varies). Scores in the job summary; HTML/JSON reports in the
+      # run's "lighthouse" artifact (14 days).
+      - name: Lighthouse
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && env.PR == 'true' }}
+        uses: ./actions/lighthouse
         with:
           pages: / /pt/ /resume/ /pt/resume/ /privacy/ /pt/privacy/
-      - if: ${{ !cancelled() }}
+      - if: ${{ !cancelled() && env.PR == 'true' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: lighthouse
@@ -155,21 +132,16 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
-  # The workflows and actions themselves: actionlint (syntax, expressions, shellcheck on run:
-  # scripts) and zizmor (security: injection through ${{ }}, risky triggers, broad permissions,
-  # credentials left on disk), reported as annotations on the PR. Same job as rlz_dash's.
-  workflows:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+      # The workflows and actions themselves: actionlint (syntax, expressions, shellcheck on run:
+      # scripts) and zizmor (security: injection through ${{ }}, risky triggers, broad permissions,
+      # credentials left on disk), reported as annotations on the PR. Same steps as rlz_dash's.
       - name: actionlint
+        if: ${{ !cancelled() && env.PR == 'true' }}
         uses: raven-actions/actionlint@b2c081142d48083ced1b35912160cab58b91b816 # v2.3.0
         with:
           version: 1.7.12
       - name: zizmor
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && env.PR == 'true' }}
         uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
         with:
           version: 1.33.1
