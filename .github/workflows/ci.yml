@@ -1,9 +1,13 @@
 name: CI
 
+# Markdown-only changes (README, CLAUDE.md) run nothing: the site is generated into docs/, which
+# has no Markdown
 on:
   push:
     branches: [main]
+    paths-ignore: ["**.md"]
   pull_request:
+    paths-ignore: ["**.md"]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -19,7 +23,17 @@ jobs:
   # Independent jobs so each category shows up as its own check on the PR and
   # all of them report in a single run. Checks within a job keep running after
   # a failure (once setup succeeded), so one push surfaces every problem.
+  #
+  # Parallel jobs on purpose: this repository is public, so Actions minutes are
+  # free and the run takes as long as the slowest job (Lighthouse). The private
+  # repositories in the organizations (rlz_dash, r3m.tech, rlz-hub) run one job
+  # instead, since there each job is billed rounded up to a whole minute.
+  #
+  # On push to main only `test` runs (Codecov needs main's coverage as the base
+  # of the PRs' comparison, and it saves the deps/_build cache the PRs restore);
+  # the rest already ran on the PR, on the same code.
   lint:
+    if: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -45,6 +59,7 @@ jobs:
         run: mix gettext.extract --check-up-to-date
 
   security:
+    if: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -82,6 +97,7 @@ jobs:
           fail_ci_if_error: true
 
   site:
+    if: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -117,6 +133,7 @@ jobs:
   # rlz-hub/ci's spelling action: shared rules skip markup; this site's words and two extra rules
   # (the PDF download names, the raulpe7eira handle) are in cspell.json.
   spelling:
+    if: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -135,6 +152,7 @@ jobs:
   # practices and SEO must be 100; performance below 90 only warns (the runners' speed varies).
   # Scores in the job summary; HTML/JSON reports in the run's "lighthouse" artifact (14 days).
   lighthouse:
+    if: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -159,6 +177,7 @@ jobs:
   # scripts) and zizmor (security: injection through ${{ }}, risky triggers, broad permissions,
   # credentials left on disk), reported as annotations on the PR. Same job as rlz_dash's.
   workflows:
+    if: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

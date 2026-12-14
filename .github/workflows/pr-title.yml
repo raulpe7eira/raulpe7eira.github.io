@@ -4,7 +4,8 @@ name: PR Title
 # read-only token of a fork's PR is enough, and nothing runs with this repo's secrets.
 on:
   pull_request:
-    types: [opened, edited, synchronize, reopened]
+    # Not on synchronize: a push doesn't change the title
+    types: [opened, edited, reopened]
 
 permissions:
   pull-requests: read
