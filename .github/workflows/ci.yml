@@ -20,9 +20,10 @@ env:
   MIX_ENV: test
 
 jobs:
-  # One job, not one per category: Actions bills each job rounded up to a whole minute, so seven
-  # short parallel jobs cost seven minutes where one sequential job costs a few, and setup (Erlang,
-  # Elixir, deps) runs once. Every check after setup still runs when an earlier one fails, so one
+  # Two jobs in parallel: `ci` with every check that shares the setup (Erlang, Elixir, deps), so it
+  # runs once, and `lighthouse`, the slowest check (~90 s), on its own so it doesn't add to the
+  # rest. The run takes as long as Lighthouse, as with one job per category, and the setup isn't
+  # repeated seven times. Every check after setup still runs when an earlier one fails, so one
   # push surfaces every problem.
   #
   # On main only the tests run (Codecov needs main's coverage as the base of the PRs'
@@ -36,7 +37,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: ${{ github.event_name == 'pull_request' && '0' || '1' }} # gitleaks scans the full history
-      # Erlang, Elixir, gitleaks and Node (for the spelling and Lighthouse actions) from mise.toml
+      # Erlang, Elixir, gitleaks and Node (for the spelling action) from mise.toml
       - id: setup
         uses: ./actions/setup
         with:
@@ -114,24 +115,6 @@ jobs:
         with:
           language: en,pt-BR
 
-      # Lighthouse (mobile profile) on the six pages (home, resume and privacy, in English and
-      # Portuguese), served locally from docs/: actions/lighthouse is a copy of rlz-hub/ci's
-      # lighthouse action. Accessibility, best practices and SEO must be 100; performance below 90
-      # only warns (the runners' speed varies). Scores in the job summary; HTML/JSON reports in the
-      # run's "lighthouse" artifact (14 days).
-      - name: Lighthouse
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && env.PR == 'true' }}
-        uses: ./actions/lighthouse
-        with:
-          pages: / /pt/ /resume/ /pt/resume/ /privacy/ /pt/privacy/
-      - if: ${{ !cancelled() && env.PR == 'true' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: lighthouse
-          path: ${{ runner.temp }}/lighthouse
-          retention-days: 14
-          if-no-files-found: ignore
-
       # The workflows and actions themselves: actionlint (syntax, expressions, shellcheck on run:
       # scripts) and zizmor (security: injection through ${{ }}, risky triggers, broad permissions,
       # credentials left on disk), reported as annotations on the PR. Same steps as rlz_dash's.
@@ -147,3 +130,32 @@ jobs:
           version: 1.33.1
           advanced-security: false
           annotations: true
+
+  lighthouse:
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      # Lighthouse (mobile profile) on the six pages (home, resume and privacy, in English and
+      # Portuguese), served locally from docs/: actions/lighthouse is a copy of rlz-hub/ci's
+      # lighthouse action. Accessibility, best practices and SEO must be 100; performance below 90
+      # only warns (the runners' speed varies). Scores in the job summary; HTML/JSON reports in the
+      # run's "lighthouse" artifact (14 days).
+      - name: Lighthouse
+        uses: ./actions/lighthouse
+        with:
+          pages: / /pt/ /resume/ /pt/resume/ /privacy/ /pt/privacy/
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse
+          path: ${{ runner.temp }}/lighthouse
+          retention-days: 14
+          if-no-files-found: ignore
+
