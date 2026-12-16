@@ -13,4 +13,8 @@ exclude = [
   '^https://www\.puc-rio\.br/',
   # answers 406 to GitHub's runners (works from a browser)
   '^https://(www\.)?last\.fm/',
+  # answers 403 to GitHub's runners (works from a browser)
+  '^https://(www\.)?x\.com/',
+  # answers 403 to automated requests
+  '^https://www\.vibraenergia\.com\.br/',
 ]
