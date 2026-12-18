@@ -69,18 +69,18 @@ defmodule SiteTest do
       assert security_expires(dir) == "2027-01-01T00:00:00Z"
     end
 
-    test "keeps the security.txt expiry while 30 days or more are left", %{tmp_dir: dir} do
+    test "keeps the security.txt expiry while 60 days or more are left", %{tmp_dir: dir} do
       Site.build(dir, today: @first)
-      Site.build(dir, today: ~D[2026-12-02])
+      Site.build(dir, today: ~D[2026-11-02])
 
       assert security_expires(dir) == "2027-01-01T00:00:00Z"
     end
 
-    test "renews the security.txt expiry when fewer than 30 days are left", %{tmp_dir: dir} do
+    test "renews the security.txt expiry when fewer than 60 days are left", %{tmp_dir: dir} do
       Site.build(dir, today: @first)
-      Site.build(dir, today: ~D[2026-12-03])
+      Site.build(dir, today: ~D[2026-11-03])
 
-      assert security_expires(dir) == "2027-12-03T00:00:00Z"
+      assert security_expires(dir) == "2027-11-03T00:00:00Z"
     end
   end
 

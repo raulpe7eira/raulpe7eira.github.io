@@ -12,7 +12,7 @@ defmodule Site do
   alias Site.Resume
 
   @out "docs"
-  @security_renew_days 30
+  @security_renew_days 60
 
   @doc """
   Renders all pages and writes them under `out`. Returns the written paths.
@@ -24,8 +24,8 @@ defmodule Site do
 
   The `Expires` of `security.txt` works the same way: it is kept until
   fewer than #{@security_renew_days} days are left, then moves to a year from `today`.
-  So, a month before it expires, CI finds `docs/` out of date: rebuilding
-  renews it.
+  So, two months before it expires, CI finds `docs/` out of date: rebuilding
+  renews it, before Lookout (r3m-tech/lookout) alerts at 45 days.
 
   ## Options
 
