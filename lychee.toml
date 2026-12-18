@@ -1,4 +1,5 @@
-# lychee (the weekly external links check, .github/workflows/weekly.yml): sites that work in a
+# lychee, run by hand to check the links to other sites in every page (Lookout checks the
+# home page's on Mondays: r3m-tech/lookout). Sites that work in a
 # browser but turn automated requests away. Each was checked by hand when added.
 exclude = [
   # LinkedIn answers 999 to automated requests

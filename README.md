@@ -5,7 +5,6 @@
 [![codecov](https://codecov.io/gh/raulpe7eira/raulpe7eira.github.io/graph/badge.svg?token=ZQ5KGRQ66Q)](https://codecov.io/gh/raulpe7eira/raulpe7eira.github.io)
 [![GitHub Pages](https://github.com/raulpe7eira/raulpe7eira.github.io/actions/workflows/pages/pages-build-deployment/badge.svg)](https://github.com/raulpe7eira/raulpe7eira.github.io/actions/workflows/pages/pages-build-deployment)
 [![Weekly](https://github.com/raulpe7eira/raulpe7eira.github.io/actions/workflows/weekly.yml/badge.svg)](https://github.com/raulpe7eira/raulpe7eira.github.io/actions/workflows/weekly.yml)
-[![Monthly](https://github.com/raulpe7eira/raulpe7eira.github.io/actions/workflows/monthly.yml/badge.svg)](https://github.com/raulpe7eira/raulpe7eira.github.io/actions/workflows/monthly.yml)
 [![License: MIT](https://img.shields.io/github/license/raulpe7eira/raulpe7eira.github.io)](LICENSE)
 
 <img width="2006" height="1195" alt="Screenshot of raulpe7eira.tech: bio card over a photo of me cycling in Minas Gerais" src="https://github.com/user-attachments/assets/2ed3204d-c6b2-4f5d-8d61-8ff895521b75" />
@@ -24,7 +23,7 @@ Source of my personal website, <https://www.raulpe7eira.tech/>: a bilingual home
 - **9 color themes**, remembered per visitor
 - **SEO**: Open Graph and Twitter cards, JSON-LD (`Person`), canonical URLs, `sitemap.xml` and an `llms.txt` for AI assistants
 - **Installable**: web manifest with icons, a maskable icon, a "Resume" shortcut and screenshots; opens in a `minimal-ui` window
-- **Security contact**: `/.well-known/security.txt` ([RFC 9116](https://www.rfc-editor.org/rfc/rfc9116)), renewed by the generator a month before it expires
+- **Security contact**: `/.well-known/security.txt` ([RFC 9116](https://www.rfc-editor.org/rfc/rfc9116)), renewed by the generator two months before it expires
 - **Checked**: CI fails on a broken local link, an unused asset, a page that differs from the generator's output or a resume PDF printed from older data (each PDF carries a hash of its sources)
 
 ## Development

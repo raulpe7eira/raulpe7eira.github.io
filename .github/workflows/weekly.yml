@@ -1,9 +1,10 @@
 name: Weekly
 
 # CI runs on every push and PR, but some problems show up with no commit:
-# a security advisory published for a locked version, security.txt getting
-# close to its Expires date, or a link to another site that broke. This runs
-# those checks on main on a schedule; a failed run notifies by email.
+# a security advisory published for a locked version, or security.txt getting
+# close to its Expires date. This runs those checks on main on a schedule; a
+# failed run notifies by email. The links to other sites, the domain's
+# registration and uptime are checked by Lookout (r3m-tech/lookout).
 on:
   schedule:
     # Mondays 09:00 UTC (06:00 in Brasília)
@@ -37,31 +38,9 @@ jobs:
           persist-credentials: false
       - uses: ./actions/setup
 
-      # security.txt's Expires moves when fewer than 30 days are left, so a
-      # rebuild changes docs/ a month before it expires
+      # security.txt's Expires moves when fewer than 60 days are left, so a
+      # rebuild changes docs/ two months before it expires
       - name: Generated pages are up to date
         run: |
           mix site.build --no-pdf
           git diff --exit-code docs/
-
-  # Links to other sites (lychee): Prumo checks the ones inside the site, offline.
-  # 429 counts as live (Instagram answers it to the runners' datacenter addresses; a
-  # broken link answers 404 or 410). Hosts that turn automated requests away are
-  # excluded in lychee.toml.
-  external-links:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
-        with:
-          lycheeVersion: v0.24.2
-          args: >-
-            --no-progress
-            --root-dir ${{ github.workspace }}/docs
-            --scheme https --scheme http
-            --max-retries 3
-            --accept '100..=103,200..=299,429'
-            './docs/**/*.html'
-          fail: true
